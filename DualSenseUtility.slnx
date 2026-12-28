@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DualSenseUtility.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DualSenseUtility.Tests.csproj" />
+  </Folder>
+</Solution>
