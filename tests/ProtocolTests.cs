@@ -51,6 +51,22 @@ public class ProtocolTests
         OutputReport.Build(profile, sent, buzz, releaseLights, newVibration, bluetooth, sequence, length);
 
     [TestMethod]
+    public void A_reading_captured_from_a_real_controller_makes_sense()
+    {
+        var motion = MotionScale.Parse(Convert.FromHexString("05FFFFFFFF0000B52249DD5222ACDDD2222EDD1C021C02D11F0EE0B81F9CDF3C2055E0040065D94E65"));
+        var state = InputReport.Parse(Convert.FromHexString(
+            "31A18180837A00000108000000764DFB2F0500FEFFFEFFD80204200007779242060E8000000080" +
+            "00000000090900000000005F954206010000FE6DD8DF698CB60A0000000000000000004D1F4C3A"), true, motion);
+
+        // It was lying still on a desk, not charging.
+        Assert.IsNotNull(state);
+        Assert.AreEqual((new Stick(129, 128), new Stick(131, 122), Buttons.None), (state.Left, state.Right, state.Buttons));
+        Assert.AreEqual((15, PowerState.Discharging, false, false), (state.Battery, state.Power, state.Touch1.Active, state.Touch2.Active));
+        Assert.AreEqual(1, state.Accel.Length(), 0.05); // only gravity
+        Assert.AreEqual(0, state.Gyro.Length(), 1);
+    }
+
+    [TestMethod]
     public void Checksum_gives_the_known_value() =>
         Assert.AreEqual(0xCBF43926, Crc32.Compute((byte)'1', "23456789"u8));
 
@@ -199,7 +215,7 @@ public class ProtocolTests
             0x02, 0x0C, 0x54, 0, 0, 0, 0, 0, 0, 0, 0,             // id, flags, motors
             0x21, 0xF8, 0x03, 0x00, 0xDA, 0xB6, 0x2D, 0, 0, 0, 0, // R2
             0x25, 0x48, 0x00, 0x05, 0, 0, 0, 0, 0, 0, 0,          // L2
-            0, 0, 0, 0, 0x55, 0, 0, 0, 0, 0, 0,                   // vibration reduction
+            0, 0, 0, 0, 0x05, 0, 0, 0, 0, 0, 0,                   // vibration reduction
             0x35, 0x11, 0x22, 0x33,                               // player lights, color
         ];
         CollectionAssert.AreEqual(expected, Build(Sample));
@@ -227,10 +243,10 @@ public class ProtocolTests
 
     [TestMethod]
     [DataRow(8, 0x00)]
-    [DataRow(1, 0x77)]
+    [DataRow(1, 0x07)]
     [DataRow(9, 0x00)]
-    [DataRow(0, 0x77)]
-    [DataRow(int.MinValue, 0x77)]
+    [DataRow(0, 0x07)]
+    [DataRow(int.MinValue, 0x07)]
     public void Vibration_strength_becomes_a_reduction(int strength, int expected) =>
         Assert.AreEqual(expected, Build(new() { VibrationStrength = strength })[37]);
 
@@ -244,7 +260,7 @@ public class ProtocolTests
         byte[] expected =
         [
             0x31, 0x50, 0x10, .. Build(Sample)[1..], .. new byte[24],
-            0x68, 0xB6, 0x51, 0x00, // zlib.crc32 of 0xA2 and the 74 bytes above
+            0x4E, 0xE5, 0x33, 0xAB, // zlib.crc32 of 0xA2 and the 74 bytes above
         ];
         CollectionAssert.AreEqual(expected, Build(Sample, bluetooth: true, sequence: 0x15));
     }

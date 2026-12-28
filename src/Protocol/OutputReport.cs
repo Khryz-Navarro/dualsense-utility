@@ -26,8 +26,8 @@ public static class OutputReport
 
             TriggerEffect.Write(block.Slice(10, TriggerEffect.Size), profile.R2);
             TriggerEffect.Write(block.Slice(21, TriggerEffect.Size), profile.L2);
-            int reduction = 8 - Math.Clamp(profile.VibrationStrength, 1, 8);
-            block[36] = (byte)(reduction << 4 | reduction);
+            // The low half weakens the vibration motors. The high half would weaken the trigger effects, so it stays 0.
+            block[36] = (byte)(8 - Math.Clamp(profile.VibrationStrength, 1, 8));
             block[43] = (byte)((profile.PlayerLights & 0x1F) | 0x20); // 0x20: change at once instead of fading
             (block[44], block[45], block[46]) = (profile.R, profile.G, profile.B);
         }
