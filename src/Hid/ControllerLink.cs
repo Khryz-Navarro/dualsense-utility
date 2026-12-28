@@ -22,6 +22,12 @@ public sealed class ControllerLink : IDisposable
     /// <summary>Sent now and again on every connect. Null means: never touch the controller's settings.</summary>
     public Profile? Profile { get; set; }
 
+    /// <summary>Sends the whole profile once more, for example after Steam changed the lights.</summary>
+    public void Resend() { }
+
+    /// <summary>Windows reported that a device came or went: look again now instead of at the next check.</summary>
+    public void Wake() { }
+
     /// <summary>True while the window is hidden: one reading every few seconds is enough.</summary>
     public bool Background { get; set; }
 
@@ -30,5 +36,6 @@ public sealed class ControllerLink : IDisposable
     /// <summary>A short test vibration at the profile's strength.</summary>
     public void Buzz() { }
 
+    /// <summary>Puts triggers and vibration back to normal, then lets go of the controller. Takes a second at most.</summary>
     public void Dispose() { }
 }
