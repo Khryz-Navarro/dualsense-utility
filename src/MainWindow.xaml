@@ -1,6 +1,42 @@
 <Window x:Class="DualSenseUtility.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:DualSenseUtility"
         Title="DualSense Utility" Width="1080" Height="660" MinWidth="900" MinHeight="580">
-    <Grid />
+    <Grid Margin="24,8,24,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40" />
+            <RowDefinition />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition />
+            <ColumnDefinition Width="400" />
+        </Grid.ColumnDefinitions>
+
+        <TextBlock x:Name="Connection" VerticalAlignment="Center" Style="{DynamicResource BodyStrongTextBlockStyle}" />
+        <TextBlock x:Name="Battery" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{DynamicResource BodyTextBlockStyle}">
+            <Run x:Name="BatteryShape" BaselineAlignment="Center" FontFamily="{DynamicResource SymbolThemeFontFamily}" FontSize="24" />
+            <Run x:Name="BatteryText" />
+        </TextBlock>
+
+        <local:ControllerView x:Name="Drawing" Grid.Row="1" Margin="0,0,24,0" />
+        <!-- Between the grips, where nothing of the drawing is behind the text. -->
+        <StackPanel x:Name="Message" Grid.Row="1" MaxWidth="280" Margin="0,0,24,0" VerticalAlignment="Bottom">
+            <TextBlock x:Name="MessageTitle" Style="{DynamicResource SubtitleTextBlockStyle}" TextAlignment="Center" TextWrapping="Wrap" />
+            <TextBlock x:Name="MessageText" Margin="0,8,0,0" Style="{DynamicResource BodyTextBlockStyle}" TextAlignment="Center" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!-- With the background of the selected tab, the content and its tab look like one sheet. -->
+        <TabControl x:Name="Tabs" Grid.Row="1" Grid.Column="1" Background="{DynamicResource TabViewItemHeaderBackgroundSelected}">
+            <TabItem x:Name="TestTab" Header="Test">
+                <local:TestPanel x:Name="Test" />
+            </TabItem>
+            <TabItem x:Name="DriftTab" Header="Stick drift">
+                <local:DriftPanel x:Name="Drift" />
+            </TabItem>
+            <TabItem Header="Lights &amp; feel">
+                <local:FeelPanel x:Name="Feel" />
+            </TabItem>
+        </TabControl>
+    </Grid>
 </Window>
