@@ -13,6 +13,15 @@
     <DebugType>embedded</DebugType>
   </PropertyGroup>
 
+  <!-- Only for `dotnet publish src -r win-x64 -o dist`: one .exe that also runs on PCs without .NET. -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild> <!-- keeps this PC's folder names out of the .exe -->
+  </PropertyGroup>
+
   <!-- WinForms is only here for the tray icon; importing its names everywhere clashes with WPF. -->
   <ItemGroup>
     <Using Remove="System.Windows.Forms" />
