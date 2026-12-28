@@ -6,3 +6,4 @@ TestResults/
 /dist/
 /tests/snapshots/
 .claude/
+*_wpftmp.csproj

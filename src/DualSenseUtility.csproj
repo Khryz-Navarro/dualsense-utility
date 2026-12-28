@@ -10,13 +10,6 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Version>0.1.0</Version>
     <AssemblyTitle>DualSense Utility</AssemblyTitle>
-  </PropertyGroup>
-
-  <!-- `dotnet publish src -o dist` makes one small .exe that uses the installed .NET Desktop Runtime. -->
-  <PropertyGroup>
-    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <SelfContained>false</SelfContained>
-    <PublishSingleFile>true</PublishSingleFile>
     <DebugType>embedded</DebugType>
   </PropertyGroup>
 
