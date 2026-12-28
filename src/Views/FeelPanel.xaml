@@ -1,5 +1,172 @@
 <UserControl x:Class="DualSenseUtility.FeelPanel"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid />
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:DualSenseUtility"
+             FontSize="14">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="16,16,20,24">
+            <TextBlock x:Name="ProblemText" Margin="0,0,0,24" TextWrapping="Wrap" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+
+            <TextBlock Text="Profile" Style="{DynamicResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
+            <Grid Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ComboBox x:Name="ProfileBox" AutomationProperties.Name="Profile" SelectionChanged="Profile_Picked">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button Grid.Column="1" Margin="8,0,0,0" Content="New" ToolTip="Copy this profile" Click="New_Click" />
+                <Button x:Name="DeleteButton" Grid.Column="2" Margin="8,0,0,0" Content="Delete" Click="Delete_Click" />
+            </Grid>
+            <DockPanel Margin="0,8,0,0">
+                <TextBlock Width="96" Text="Name" VerticalAlignment="Center" />
+                <TextBox x:Name="NameBox" AutomationProperties.Name="Name of this profile" MaxLength="40" LostFocus="Name_Entered" KeyDown="Box_KeyDown" />
+            </DockPanel>
+
+            <TextBlock Margin="0,24,0,0" Text="Light bar" Style="{DynamicResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
+            <StackPanel Margin="0,8,0,0">
+                <StackPanel.Resources>
+                    <!-- Colored bars take the place of these two sliders' own tracks, and IsSelectionRangeEnabled hides the accent line up to the thumb. -->
+                    <SolidColorBrush x:Key="SliderTrackFill" Color="Transparent" />
+                    <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="Transparent" />
+                </StackPanel.Resources>
+                <DockPanel>
+                    <TextBlock Width="96" Text="Color" VerticalAlignment="Center" />
+                    <Grid>
+                        <Border Height="12" CornerRadius="6">
+                            <Border.Background>
+                                <LinearGradientBrush EndPoint="1,0">
+                                    <GradientStop Offset="0.04" Color="#FF0000" />
+                                    <GradientStop Offset="0.193" Color="#FFFF00" />
+                                    <GradientStop Offset="0.347" Color="#00FF00" />
+                                    <GradientStop Offset="0.5" Color="#00FFFF" />
+                                    <GradientStop Offset="0.653" Color="#0000FF" />
+                                    <GradientStop Offset="0.807" Color="#FF00FF" />
+                                    <GradientStop Offset="0.96" Color="#FF0000" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                        <Slider x:Name="HueSlider" AutomationProperties.Name="Color" Maximum="360" SmallChange="3" LargeChange="30"
+                                TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" IsSelectionRangeEnabled="True" ValueChanged="Hue_Changed" />
+                    </Grid>
+                </DockPanel>
+                <DockPanel Margin="0,4,0,0">
+                    <TextBlock Width="96" Text="Brightness" VerticalAlignment="Center" />
+                    <Grid>
+                        <Border Height="12" CornerRadius="6">
+                            <Border.Background>
+                                <LinearGradientBrush EndPoint="1,0">
+                                    <GradientStop Offset="0.04" Color="Black" />
+                                    <GradientStop x:Name="BrightestStop" Offset="0.96" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                        <Slider x:Name="BrightnessSlider" AutomationProperties.Name="Brightness" Maximum="100" SmallChange="2" LargeChange="10"
+                                TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" IsSelectionRangeEnabled="True" ValueChanged="Brightness_Changed" />
+                    </Grid>
+                </DockPanel>
+            </StackPanel>
+            <UniformGrid x:Name="PresetRow" Margin="-2,8,-2,0" Rows="1" KeyboardNavigation.TabNavigation="Once" />
+            <DockPanel Margin="0,8,0,0">
+                <TextBlock Width="96" Text="Color code" VerticalAlignment="Center" />
+                <TextBox x:Name="HexBox" Width="96" HorizontalAlignment="Left" AutomationProperties.Name="Color code, such as #0048FF" LostFocus="Hex_Entered" KeyDown="Box_KeyDown" />
+            </DockPanel>
+
+            <TextBlock Margin="0,24,0,0" Text="Player lights" Style="{DynamicResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
+            <UniformGrid x:Name="LightRow" Margin="-2,8,-2,0" Rows="1" KeyboardNavigation.TabNavigation="Once" />
+
+            <DockPanel Margin="0,16,0,0">
+                <Button Content="Apply again" VerticalAlignment="Top" Click="ApplyAgain_Click" />
+                <TextBlock Margin="12,0,0,0" TextWrapping="Wrap" VerticalAlignment="Center" Text="Steam can change the lights too. Apply again puts your profile back."
+                           Style="{DynamicResource CaptionTextBlockStyle}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            </DockPanel>
+
+            <TextBlock Margin="0,24,0,0" Text="Vibration" Style="{DynamicResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
+            <Grid Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="48" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Slider x:Name="VibrationSlider" AutomationProperties.Name="Vibration strength" Minimum="1" Maximum="8" SmallChange="1" LargeChange="1"
+                        TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" ValueChanged="Vibration_Changed" />
+                <TextBlock x:Name="VibrationText" Grid.Column="1" TextAlignment="Right" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                <Button Grid.Column="2" Margin="12,0,0,0" Content="Test" AutomationProperties.Name="Test the vibration" Click="Buzz_Click" />
+            </Grid>
+            <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Text="Applies to every game until you switch the controller off."
+                       Style="{DynamicResource CaptionTextBlockStyle}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+
+            <TextBlock Margin="0,24,0,0" Text="Triggers" Style="{DynamicResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
+            <UniformGrid Margin="-2,8,-2,0" Rows="1">
+                <RadioButton x:Name="L2Switch" Content="L2" Margin="2,0" HorizontalAlignment="Stretch" Style="{DynamicResource {x:Type ToggleButton}}" IsChecked="True" Checked="Trigger_Picked" />
+                <RadioButton x:Name="R2Switch" Content="R2" Margin="2,0" HorizontalAlignment="Stretch" Style="{DynamicResource {x:Type ToggleButton}}" Checked="Trigger_Picked" />
+            </UniformGrid>
+            <StackPanel x:Name="EffectList" Margin="0,8,0,0">
+                <RadioButton Tag="{x:Static local:TriggerMode.Off}" AutomationProperties.Name="Off" AutomationProperties.HelpText="Moves freely" Checked="Effect_Picked">
+                    <DockPanel>
+                        <TextBlock Width="76" Text="Off" />
+                        <TextBlock Margin="0,2,0,0" Text="Moves freely" TextWrapping="Wrap" Style="{DynamicResource CaptionTextBlockStyle}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </DockPanel>
+                </RadioButton>
+                <RadioButton Tag="{x:Static local:TriggerMode.Resistance}" AutomationProperties.Name="Resistance" AutomationProperties.HelpText="Pushes back all the way down" Checked="Effect_Picked">
+                    <DockPanel>
+                        <TextBlock Width="76" Text="Resistance" />
+                        <TextBlock Margin="0,2,0,0" Text="Pushes back all the way down" TextWrapping="Wrap" Style="{DynamicResource CaptionTextBlockStyle}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </DockPanel>
+                </RadioButton>
+                <RadioButton Tag="{x:Static local:TriggerMode.Click}" AutomationProperties.Name="Click" AutomationProperties.HelpText="Resists, then gives way, like a real trigger" Checked="Effect_Picked">
+                    <DockPanel>
+                        <TextBlock Width="76" Text="Click" />
+                        <TextBlock Margin="0,2,0,0" Text="Resists, then gives way, like a real trigger" TextWrapping="Wrap" Style="{DynamicResource CaptionTextBlockStyle}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </DockPanel>
+                </RadioButton>
+                <RadioButton Tag="{x:Static local:TriggerMode.Vibration}" AutomationProperties.Name="Vibration" AutomationProperties.HelpText="Shakes under your finger" Checked="Effect_Picked">
+                    <DockPanel>
+                        <TextBlock Width="76" Text="Vibration" />
+                        <TextBlock Margin="0,2,0,0" Text="Shakes under your finger" TextWrapping="Wrap" Style="{DynamicResource CaptionTextBlockStyle}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </DockPanel>
+                </RadioButton>
+            </StackPanel>
+
+            <local:ForceGraph x:Name="Graph" Height="96" Margin="0,12,0,4" Background="{DynamicResource ControlAltFillColorQuarternaryBrush}"
+                              Foreground="{DynamicResource AccentFillColorDefaultBrush}" BorderBrush="{DynamicResource TextFillColorPrimaryBrush}" />
+            <DockPanel>
+                <TextBlock Text="Released" Style="{DynamicResource CaptionTextBlockStyle}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="Fully pressed" TextAlignment="Right" Style="{DynamicResource CaptionTextBlockStyle}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            </DockPanel>
+
+            <StackPanel MinHeight="108" Margin="0,8,0,0">
+                <DockPanel x:Name="StartRow" Margin="0,0,0,4">
+                    <TextBlock Width="96" Text="Starts at" VerticalAlignment="Center" />
+                    <TextBlock x:Name="StartText" DockPanel.Dock="Right" Width="48" TextAlignment="Right" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                    <Slider x:Name="StartSlider" AutomationProperties.Name="Starts at" Maximum="9" SmallChange="1" LargeChange="1"
+                            TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" ValueChanged="Trigger_Changed" />
+                </DockPanel>
+                <DockPanel x:Name="EndRow" Margin="0,0,0,4">
+                    <TextBlock Width="96" Text="Gives way at" VerticalAlignment="Center" />
+                    <TextBlock x:Name="EndText" DockPanel.Dock="Right" Width="48" TextAlignment="Right" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                    <Slider x:Name="EndSlider" AutomationProperties.Name="Gives way at" Minimum="3" Maximum="8" SmallChange="1" LargeChange="1"
+                            TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" ValueChanged="Trigger_Changed" />
+                </DockPanel>
+                <DockPanel x:Name="StrengthRow" Margin="0,0,0,4">
+                    <TextBlock Width="96" Text="Strength" VerticalAlignment="Center" />
+                    <TextBlock x:Name="StrengthText" DockPanel.Dock="Right" Width="48" TextAlignment="Right" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                    <Slider x:Name="StrengthSlider" AutomationProperties.Name="Strength" Minimum="1" Maximum="8" SmallChange="1" LargeChange="1"
+                            TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" ValueChanged="Trigger_Changed" />
+                </DockPanel>
+                <DockPanel x:Name="SpeedRow">
+                    <TextBlock Width="96" Text="Speed" VerticalAlignment="Center" />
+                    <TextBlock x:Name="SpeedText" DockPanel.Dock="Right" Width="48" TextAlignment="Right" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                    <Slider x:Name="SpeedSlider" AutomationProperties.Name="Speed" Minimum="5" Maximum="60" SmallChange="1" LargeChange="5"
+                            TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" ValueChanged="Trigger_Changed" />
+                </DockPanel>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>
