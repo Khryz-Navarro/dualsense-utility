@@ -6,8 +6,9 @@ and **WPF** on **.NET 10**, with no other packages.
 
 ![The main window, with a live drawing of the controller next to the Test view](docs/screenshot.png)
 
-> **Status:** early version (0.1) for Windows 11. There is no installer yet: [run it from source](#run-from-source)
-> or build the one-file `.exe` yourself.
+> **Status:** early version (0.1) for Windows 11.
+> **[Download the app](https://github.com/Khryz-Navarro/dualsense-utility/releases/latest)** or
+> [run it from source](#run-from-source).
 
 ## What it does
 
@@ -24,14 +25,22 @@ and **WPF** on **.NET 10**, with no other packages.
 It works over USB and Bluetooth. Nothing is sent to the controller until you change something in **Lights & feel**, and
 nothing is ever written to its permanent memory.
 
-## Requirements
+## Get the app
 
-- Windows 11
-- A DualSense controller. The DualSense Edge should connect too, but it is untested and its extra buttons aren't shown.
-- To build: the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). To run a built `.exe`: the .NET 10
-  Desktop Runtime from the same page.
+You need 64-bit Windows 11 and a DualSense controller. The DualSense Edge should connect too, but it is untested and its
+extra buttons aren't shown.
+
+1. Download `DualSenseUtility.exe` from the [latest release](https://github.com/Khryz-Navarro/dualsense-utility/releases/latest).
+   It is a single file of about 75 MB with everything inside, so there is nothing to install.
+2. Put it somewhere it can stay, such as your Documents folder, and open it.
+3. The app isn't signed, so Windows may say that it protected your PC. If you trust the app, choose **More info** and then
+   **Run anyway**. Otherwise, build it yourself from the source below.
+
+To remove the app, turn off **Start with Windows** in its tray menu, choose **Exit**, and delete the file.
 
 ## Run from source
+
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```powershell
 git clone https://github.com/Khryz-Navarro/dualsense-utility
@@ -39,10 +48,10 @@ cd dualsense-utility
 dotnet run --project src
 ```
 
-To make a single `.exe` in `dist`:
+To make the same single `.exe` as in the release, in the folder `dist`:
 
 ```powershell
-dotnet publish src -r win-x64 --no-self-contained -p:PublishSingleFile=true -o dist
+dotnet publish src -r win-x64 -o dist
 ```
 
 ## Using the app
