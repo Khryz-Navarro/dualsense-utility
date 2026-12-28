@@ -21,10 +21,13 @@
 
         <local:ControllerView x:Name="Drawing" Grid.Row="1" Margin="0,0,24,0" />
         <!-- Between the grips, where nothing of the drawing is behind the text. -->
-        <StackPanel x:Name="Message" Grid.Row="1" MaxWidth="280" Margin="0,0,24,0" VerticalAlignment="Bottom">
-            <TextBlock x:Name="MessageTitle" Style="{DynamicResource SubtitleTextBlockStyle}" TextAlignment="Center" TextWrapping="Wrap" />
-            <TextBlock x:Name="MessageText" Margin="0,8,0,0" Style="{DynamicResource BodyTextBlockStyle}" TextAlignment="Center" TextWrapping="Wrap" />
-        </StackPanel>
+        <Border x:Name="Message" Grid.Row="1" MaxWidth="360" Margin="0,0,24,0" Padding="24,20" HorizontalAlignment="Center" VerticalAlignment="Center"
+                Background="{DynamicResource SolidBackgroundFillColorQuarternaryBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8">
+            <StackPanel>
+                <TextBlock x:Name="MessageTitle" Style="{DynamicResource SubtitleTextBlockStyle}" TextAlignment="Center" TextWrapping="Wrap" />
+                <TextBlock x:Name="MessageText" Margin="0,8,0,0" Style="{DynamicResource BodyTextBlockStyle}" TextAlignment="Center" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
 
         <!-- With the background of the selected tab, the content and its tab look like one sheet. -->
         <TabControl x:Name="Tabs" Grid.Row="1" Grid.Column="1" Background="{DynamicResource TabViewItemHeaderBackgroundSelected}">
