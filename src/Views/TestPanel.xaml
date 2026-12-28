@@ -1,5 +1,90 @@
 <UserControl x:Class="DualSenseUtility.TestPanel"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid />
+    <UserControl.Resources>
+        <!-- The size of BodyTextBlockStyle. A style cannot be based on it here: the theme only comes with the window. -->
+        <Style TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+        <Style x:Key="Number" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="TextAlignment" Value="Right" />
+            <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+        </Style>
+        <Style x:Key="Axis" TargetType="TextBlock" BasedOn="{StaticResource Number}">
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="16">
+            <TextBlock Text="Press every button" Style="{DynamicResource SubtitleTextBlockStyle}" />
+            <DockPanel Margin="0,4,0,8">
+                <Button DockPanel.Dock="Right" Content="Start over" Click="OnStartOver" />
+                <TextBlock x:Name="Count" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock x:Name="Missing" TextWrapping="Wrap" MinHeight="76" />
+
+            <Grid ColumnDefinitions="*,60,60,60" Margin="0,16,0,4">
+                <TextBlock Text="Sticks" Style="{DynamicResource BodyStrongTextBlockStyle}" />
+                <TextBlock Grid.Column="1" Text="X" Style="{StaticResource Axis}" />
+                <TextBlock Grid.Column="2" Text="Y" Style="{StaticResource Axis}" />
+            </Grid>
+            <Grid ColumnDefinitions="*,60,60,60">
+                <TextBlock Text="Left" />
+                <TextBlock x:Name="LeftX" Grid.Column="1" Style="{StaticResource Number}" />
+                <TextBlock x:Name="LeftY" Grid.Column="2" Style="{StaticResource Number}" />
+            </Grid>
+            <Grid ColumnDefinitions="*,60,60,60" Margin="0,4">
+                <TextBlock Text="Right" />
+                <TextBlock x:Name="RightX" Grid.Column="1" Style="{StaticResource Number}" />
+                <TextBlock x:Name="RightY" Grid.Column="2" Style="{StaticResource Number}" />
+            </Grid>
+
+            <TextBlock Text="Triggers" Style="{DynamicResource BodyStrongTextBlockStyle}" Margin="0,16,0,4" />
+            <Grid ColumnDefinitions="32,*,60">
+                <TextBlock Text="L2" />
+                <ProgressBar x:Name="L2Bar" Grid.Column="1" Maximum="255" AutomationProperties.Name="L2" />
+                <TextBlock x:Name="L2Percent" Grid.Column="2" Style="{StaticResource Number}" />
+            </Grid>
+            <Grid ColumnDefinitions="32,*,60" Margin="0,4">
+                <TextBlock Text="R2" />
+                <ProgressBar x:Name="R2Bar" Grid.Column="1" Maximum="255" AutomationProperties.Name="R2" />
+                <TextBlock x:Name="R2Percent" Grid.Column="2" Style="{StaticResource Number}" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*,60,60,60" Margin="0,16,0,4">
+                <TextBlock Text="Touchpad" Style="{DynamicResource BodyStrongTextBlockStyle}" />
+                <TextBlock Grid.Column="1" Text="X" Style="{StaticResource Axis}" />
+                <TextBlock Grid.Column="2" Text="Y" Style="{StaticResource Axis}" />
+            </Grid>
+            <Grid ColumnDefinitions="*,60,60,60">
+                <TextBlock Text="Finger 1" />
+                <TextBlock x:Name="Touch1X" Grid.Column="1" Style="{StaticResource Number}" />
+                <TextBlock x:Name="Touch1Y" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource Number}" />
+            </Grid>
+            <Grid ColumnDefinitions="*,60,60,60" Margin="0,4">
+                <TextBlock Text="Finger 2" />
+                <TextBlock x:Name="Touch2X" Grid.Column="1" Style="{StaticResource Number}" />
+                <TextBlock x:Name="Touch2Y" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource Number}" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*,60,60,60" Margin="0,16,0,4">
+                <TextBlock Text="Motion" Style="{DynamicResource BodyStrongTextBlockStyle}" />
+                <TextBlock Grid.Column="1" Text="X" Style="{StaticResource Axis}" />
+                <TextBlock Grid.Column="2" Text="Y" Style="{StaticResource Axis}" />
+                <TextBlock Grid.Column="3" Text="Z" Style="{StaticResource Axis}" />
+            </Grid>
+            <Grid ColumnDefinitions="*,60,60,60">
+                <TextBlock Text="Rotation (°/s)" />
+                <TextBlock x:Name="GyroX" Grid.Column="1" Style="{StaticResource Number}" />
+                <TextBlock x:Name="GyroY" Grid.Column="2" Style="{StaticResource Number}" />
+                <TextBlock x:Name="GyroZ" Grid.Column="3" Style="{StaticResource Number}" />
+            </Grid>
+            <Grid ColumnDefinitions="*,60,60,60" Margin="0,4,0,0">
+                <TextBlock Text="Acceleration (g)" />
+                <TextBlock x:Name="AccelX" Grid.Column="1" Style="{StaticResource Number}" />
+                <TextBlock x:Name="AccelY" Grid.Column="2" Style="{StaticResource Number}" />
+                <TextBlock x:Name="AccelZ" Grid.Column="3" Style="{StaticResource Number}" />
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

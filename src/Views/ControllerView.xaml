@@ -1,5 +1,286 @@
 <UserControl x:Class="DualSenseUtility.ControllerView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid />
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:DualSenseUtility"
+             AutomationProperties.Name="Drawing of the controller" IsHitTestVisible="False">
+    <UserControl.Resources>
+        <!-- The controller's own colors, the same in light and dark. Line stands out on the shell, the core and both windows. -->
+        <SolidColorBrush x:Key="Shell" Color="#F7F8FA" />
+        <SolidColorBrush x:Key="Core" Color="#17181B" />
+        <SolidColorBrush x:Key="Raised" Color="#2B2D32" />
+        <SolidColorBrush x:Key="Line" Color="#7D818A" />
+        <SolidColorBrush x:Key="LightBar" />
+
+        <Geometry x:Key="Body">M400,90 C341,90 291,91 252,95 C208,91 170,93 142,102 C114,112 98,134 87,160 C62,216 38,310 26,392 C19,440 18,500 24,550 C28,584 40,597 62,603 C80,608 102,617 116,621 C124,623 130,616 134,606 C150,566 166,500 186,447 C196,422 212,412 236,412 C290,413 350,416 400,416 C450,416 510,413 564,412 C588,412 604,422 614,447 C634,500 650,566 666,606 C670,616 676,623 684,621 C698,617 720,608 738,603 C760,597 772,584 776,550 C782,500 781,440 774,392 C762,310 738,216 713,160 C702,134 686,112 658,102 C630,93 592,91 548,95 C509,91 459,90 400,90 Z</Geometry>
+
+        <!-- These are drawn for the left side and mirrored for the right side. -->
+        <MatrixTransform x:Key="Mirror" Matrix="-1,0,0,1,800,0" />
+        <Geometry x:Key="Trigger">M113,102 C108,76 112,52 123,37 C134,20 156,10 184,7 C198,6 206,12 208,24 L213,84 Z</Geometry>
+        <Geometry x:Key="Bumper">M90,153 C92,122 104,98 128,86 C152,74 180,69 206,67 C214,67 219,72 219,80 V130 L110,165 Z</Geometry>
+        <Geometry x:Key="Wing">M60,606 C84,600 90,580 97,550 C108,496 122,448 140,404 C158,360 184,314 216,275 C236,251 256,234 252,196 C248,162 242,130 237,106 C235,97 229,92 217,92 V60 H0 V630 H60 Z</Geometry>
+        <Geometry x:Key="Shade">M132,90 C86,190 58,310 49,430 C44,510 48,566 76,616 H0 V90 Z</Geometry>
+        <Geometry x:Key="Strip">M245.5,106 L260,196 C264,222 279,237 302,237</Geometry>
+
+        <Geometry x:Key="Arm">M-20,-49 Q-20,-57 -12,-57 H12 Q20,-57 20,-49 L18.5,-31 L3,-11 Q0,-8 -3,-11 L-18.5,-31 Z</Geometry>
+        <Geometry x:Key="Arrow">M0,-46.5 L4,-41 H-4 Z</Geometry>
+
+        <Style x:Key="Sign" TargetType="Shape">
+            <Setter Property="Stroke" Value="{StaticResource Line}" />
+            <Setter Property="StrokeThickness" Value="2" />
+            <Setter Property="StrokeLineJoin" Value="Round" />
+            <Setter Property="StrokeStartLineCap" Value="Round" />
+            <Setter Property="StrokeEndLineCap" Value="Round" />
+        </Style>
+        <Style x:Key="Tick" TargetType="Path" BasedOn="{StaticResource Sign}">
+            <Setter Property="Data" Value="M-5,0 L-1.5,4 L6,-5" />
+            <Setter Property="StrokeThickness" Value="3" />
+            <Setter Property="Visibility" Value="Hidden" />
+            <Style.Triggers>
+                <Trigger Property="local:ControllerView.Seen" Value="True">
+                    <Setter Property="Visibility" Value="Visible" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Light parts turn dark while they are pressed, and dark parts turn light. -->
+        <Style x:Key="ShellPart" TargetType="Shape">
+            <Setter Property="Fill" Value="{StaticResource Shell}" />
+            <Setter Property="Stroke" Value="{StaticResource Line}" />
+            <Setter Property="StrokeThickness" Value="2" />
+            <Style.Triggers>
+                <Trigger Property="local:ControllerView.Pressed" Value="True">
+                    <Setter Property="Fill" Value="{StaticResource Core}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ShellSymbol" TargetType="Shape" BasedOn="{StaticResource Sign}">
+            <Setter Property="Stroke" Value="{StaticResource Raised}" />
+            <Setter Property="StrokeThickness" Value="3" />
+            <Style.Triggers>
+                <Trigger Property="local:ControllerView.Pressed" Value="True">
+                    <Setter Property="Stroke" Value="{StaticResource Shell}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="CorePart" TargetType="Shape">
+            <Setter Property="Fill" Value="{StaticResource Raised}" />
+            <Setter Property="Stroke" Value="{StaticResource Line}" />
+            <Setter Property="StrokeThickness" Value="2" />
+            <Style.Triggers>
+                <Trigger Property="local:ControllerView.Pressed" Value="True">
+                    <Setter Property="Fill" Value="{StaticResource Shell}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="CoreLabel" TargetType="TextBlock">
+            <Setter Property="Width" Value="60" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource Shell}" />
+            <Style.Triggers>
+                <Trigger Property="local:ControllerView.Pressed" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource Core}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ClickRing" TargetType="Ellipse">
+            <Setter Property="Stroke" Value="{StaticResource Shell}" />
+            <Setter Property="StrokeThickness" Value="4" />
+            <Setter Property="Visibility" Value="Hidden" />
+            <Style.Triggers>
+                <Trigger Property="local:ControllerView.Pressed" Value="True">
+                    <Setter Property="Visibility" Value="Visible" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+    <Viewbox>
+        <Canvas x:Name="Drawing" Width="800" Height="628">
+
+            <!-- Each trigger is drawn twice: the pressed copy is uncovered from below as far as the trigger is pulled. -->
+            <Canvas x:Name="L2">
+                <Canvas local:ControllerView.Pressed="False">
+                    <Path Data="{StaticResource Trigger}" Style="{StaticResource CorePart}" />
+                    <TextBlock Canvas.Left="134" Canvas.Top="33" Text="L2" Style="{StaticResource CoreLabel}" />
+                </Canvas>
+                <Canvas local:ControllerView.Pressed="True">
+                    <Canvas.Clip>
+                        <PathGeometry Figures="M60,142 C92,98 140,70 240,67 V210 H60 Z">
+                            <PathGeometry.Transform><TranslateTransform x:Name="L2Pull" /></PathGeometry.Transform>
+                        </PathGeometry>
+                    </Canvas.Clip>
+                    <Path Data="{StaticResource Trigger}" Style="{StaticResource CorePart}" />
+                    <TextBlock Canvas.Left="134" Canvas.Top="33" Text="L2" Style="{StaticResource CoreLabel}" />
+                </Canvas>
+                <Path Canvas.Left="96" Canvas.Top="60" Style="{StaticResource Tick}" />
+            </Canvas>
+            <Canvas x:Name="R2">
+                <Canvas local:ControllerView.Pressed="False">
+                    <Path Data="{StaticResource Trigger}" RenderTransform="{StaticResource Mirror}" Style="{StaticResource CorePart}" />
+                    <TextBlock Canvas.Left="606" Canvas.Top="33" Text="R2" Style="{StaticResource CoreLabel}" />
+                </Canvas>
+                <Canvas local:ControllerView.Pressed="True">
+                    <Canvas.Clip>
+                        <PathGeometry Figures="M740,142 C708,98 660,70 560,67 V210 H740 Z">
+                            <PathGeometry.Transform><TranslateTransform x:Name="R2Pull" /></PathGeometry.Transform>
+                        </PathGeometry>
+                    </Canvas.Clip>
+                    <Path Data="{StaticResource Trigger}" RenderTransform="{StaticResource Mirror}" Style="{StaticResource CorePart}" />
+                    <TextBlock Canvas.Left="606" Canvas.Top="33" Text="R2" Style="{StaticResource CoreLabel}" />
+                </Canvas>
+                <Path Canvas.Left="704" Canvas.Top="60" Style="{StaticResource Tick}" />
+            </Canvas>
+            <Canvas x:Name="L1">
+                <Path Data="{StaticResource Bumper}" Style="{StaticResource CorePart}" />
+                <TextBlock Canvas.Left="153" Canvas.Top="69" Text="L1" Style="{StaticResource CoreLabel}" />
+                <Path Canvas.Left="80" Canvas.Top="108" Style="{StaticResource Tick}" />
+            </Canvas>
+            <Canvas x:Name="R1">
+                <Path Data="{StaticResource Bumper}" RenderTransform="{StaticResource Mirror}" Style="{StaticResource CorePart}" />
+                <TextBlock Canvas.Left="587" Canvas.Top="69" Text="R1" Style="{StaticResource CoreLabel}" />
+                <Path Canvas.Left="720" Canvas.Top="108" Style="{StaticResource Tick}" />
+            </Canvas>
+
+            <!-- The body is dark all over with a lighter rim; the two halves of the light shell go on top. -->
+            <Path Data="{StaticResource Body}" Fill="{StaticResource Core}" />
+            <Path Data="{StaticResource Body}" Clip="{StaticResource Body}" Stroke="{StaticResource Raised}" StrokeThickness="36" Opacity="0.6" />
+            <Path Data="{StaticResource Wing}" Clip="{StaticResource Body}" Fill="{StaticResource Shell}" />
+            <Path Data="{StaticResource Wing}" Clip="{StaticResource Body}" Fill="{StaticResource Shell}" RenderTransform="{StaticResource Mirror}" />
+            <Path Data="{StaticResource Shade}" Clip="{StaticResource Body}" Fill="{StaticResource Line}" Opacity="0.14" />
+            <Path Data="{StaticResource Shade}" Clip="{StaticResource Body}" Fill="{StaticResource Line}" Opacity="0.14" RenderTransform="{StaticResource Mirror}" />
+
+            <!-- The light bar: the glow, the strip when it is off, and the light on top of it. -->
+            <Canvas Opacity="0.7">
+                <Canvas.Effect><BlurEffect Radius="26" /></Canvas.Effect>
+                <Path Data="{StaticResource Strip}" Stroke="{StaticResource LightBar}" StrokeThickness="22" Style="{StaticResource Sign}" />
+                <Path Data="{StaticResource Strip}" Stroke="{StaticResource LightBar}" StrokeThickness="22" Style="{StaticResource Sign}" RenderTransform="{StaticResource Mirror}" />
+            </Canvas>
+            <Path Data="{StaticResource Strip}" StrokeThickness="5" Style="{StaticResource Sign}" />
+            <Path Data="{StaticResource Strip}" StrokeThickness="5" Style="{StaticResource Sign}" RenderTransform="{StaticResource Mirror}" />
+            <Path Data="{StaticResource Strip}" Stroke="{StaticResource LightBar}" StrokeThickness="5" Style="{StaticResource Sign}" />
+            <Path Data="{StaticResource Strip}" Stroke="{StaticResource LightBar}" StrokeThickness="5" Style="{StaticResource Sign}" RenderTransform="{StaticResource Mirror}" />
+
+            <Canvas x:Name="Touchpad">
+                <Path Data="M253,95 C300,90 350,90 400,90 C450,90 500,90 547,95 L532,195 C528,218 516,229 496,229 H304 C284,229 272,218 268,195 Z" Style="{StaticResource ShellPart}" />
+                <Ellipse x:Name="Finger1" Width="20" Height="20" Margin="-10" StrokeThickness="10" Style="{StaticResource ShellSymbol}">
+                    <Ellipse.RenderTransform><TranslateTransform /></Ellipse.RenderTransform>
+                </Ellipse>
+                <Ellipse x:Name="Finger2" Width="20" Height="20" Margin="-10" StrokeThickness="10" Style="{StaticResource ShellSymbol}">
+                    <Ellipse.RenderTransform><TranslateTransform /></Ellipse.RenderTransform>
+                </Ellipse>
+                <Path Canvas.Left="528" Canvas.Top="110" Style="{StaticResource Tick}" />
+            </Canvas>
+            <Path Data="{StaticResource Body}" Stroke="{StaticResource Line}" StrokeThickness="3" />
+
+            <Canvas x:Name="PlayerLights">
+                <Rectangle Canvas.Left="350" Canvas.Top="239" Width="12" Height="4" RadiusX="2" RadiusY="2" Fill="White" />
+                <Rectangle Canvas.Left="372" Canvas.Top="239" Width="12" Height="4" RadiusX="2" RadiusY="2" Fill="White" />
+                <Rectangle Canvas.Left="394" Canvas.Top="239" Width="12" Height="4" RadiusX="2" RadiusY="2" Fill="White" />
+                <Rectangle Canvas.Left="416" Canvas.Top="239" Width="12" Height="4" RadiusX="2" RadiusY="2" Fill="White" />
+                <Rectangle Canvas.Left="438" Canvas.Top="239" Width="12" Height="4" RadiusX="2" RadiusY="2" Fill="White" />
+            </Canvas>
+            <!-- The speaker's holes are the round ends of dashes without length. -->
+            <Path Data="M374,259 H430 M380.5,271 H424" Stroke="{StaticResource Raised}" StrokeThickness="7" StrokeDashArray="0 1.857" StrokeDashCap="Round" Style="{StaticResource Sign}" />
+
+            <!-- One arm of the d-pad, in quarter turns. -->
+            <Canvas x:Name="DpadUp" Canvas.Left="167" Canvas.Top="205">
+                <Path Data="{StaticResource Arm}" Style="{StaticResource ShellPart}" />
+                <Path Data="{StaticResource Arrow}" StrokeThickness="4.5" Style="{StaticResource ShellSymbol}" />
+                <Path Canvas.Top="-69" Style="{StaticResource Tick}" />
+            </Canvas>
+            <Canvas x:Name="DpadRight" Canvas.Left="167" Canvas.Top="205">
+                <Canvas RenderTransform="0,1,-1,0,0,0">
+                    <Path Data="{StaticResource Arm}" Style="{StaticResource ShellPart}" />
+                    <Path Data="{StaticResource Arrow}" StrokeThickness="4.5" Style="{StaticResource ShellSymbol}" />
+                </Canvas>
+                <Path Canvas.Left="69" Style="{StaticResource Tick}" />
+            </Canvas>
+            <Canvas x:Name="DpadDown" Canvas.Left="167" Canvas.Top="205">
+                <Canvas RenderTransform="-1,0,0,-1,0,0">
+                    <Path Data="{StaticResource Arm}" Style="{StaticResource ShellPart}" />
+                    <Path Data="{StaticResource Arrow}" StrokeThickness="4.5" Style="{StaticResource ShellSymbol}" />
+                </Canvas>
+                <Path Canvas.Top="69" Style="{StaticResource Tick}" />
+            </Canvas>
+            <Canvas x:Name="DpadLeft" Canvas.Left="167" Canvas.Top="205">
+                <Canvas RenderTransform="0,-1,1,0,0,0">
+                    <Path Data="{StaticResource Arm}" Style="{StaticResource ShellPart}" />
+                    <Path Data="{StaticResource Arrow}" StrokeThickness="4.5" Style="{StaticResource ShellSymbol}" />
+                </Canvas>
+                <Path Canvas.Left="-69" Style="{StaticResource Tick}" />
+            </Canvas>
+
+            <Canvas x:Name="Triangle" Canvas.Left="633" Canvas.Top="154">
+                <Ellipse Width="46" Height="46" Margin="-23" Style="{StaticResource ShellPart}" />
+                <Path Data="M0,-11 L10.5,7 H-10.5 Z" Style="{StaticResource ShellSymbol}" />
+                <Path Canvas.Top="-35" Style="{StaticResource Tick}" />
+            </Canvas>
+            <Canvas x:Name="Circle" Canvas.Left="684" Canvas.Top="205">
+                <Ellipse Width="46" Height="46" Margin="-23" Style="{StaticResource ShellPart}" />
+                <Ellipse Width="23" Height="23" Margin="-11.5" Style="{StaticResource ShellSymbol}" />
+                <Path Canvas.Top="35" Style="{StaticResource Tick}" />
+            </Canvas>
+            <Canvas x:Name="Cross" Canvas.Left="633" Canvas.Top="256">
+                <Ellipse Width="46" Height="46" Margin="-23" Style="{StaticResource ShellPart}" />
+                <Path Data="M-8.5,-8.5 L8.5,8.5 M8.5,-8.5 L-8.5,8.5" Style="{StaticResource ShellSymbol}" />
+                <Path Canvas.Top="35" Style="{StaticResource Tick}" />
+            </Canvas>
+            <Canvas x:Name="Square" Canvas.Left="582" Canvas.Top="205">
+                <Ellipse Width="46" Height="46" Margin="-23" Style="{StaticResource ShellPart}" />
+                <Path Data="M-8.5,-8.5 H8.5 V8.5 H-8.5 Z" Style="{StaticResource ShellSymbol}" />
+                <Path Canvas.Top="35" Style="{StaticResource Tick}" />
+            </Canvas>
+
+            <!-- Create, Options and Mute, each with the sign printed next to it. -->
+            <Canvas x:Name="Create" Canvas.Left="224" Canvas.Top="130">
+                <Rectangle Width="17" Height="30" Margin="-8.5,-15" RadiusX="8.5" RadiusY="8.5" RenderTransformOrigin="0.5,0.5" Style="{StaticResource ShellPart}">
+                    <Rectangle.RenderTransform><RotateTransform Angle="-11" /></Rectangle.RenderTransform>
+                </Rectangle>
+                <Path Canvas.Left="-20" Style="{StaticResource Tick}" />
+            </Canvas>
+            <Path Canvas.Left="219" Canvas.Top="108" Data="M0,-1 V-6 M-4,0 L-7,-4 M4,0 L7,-4" Style="{StaticResource Sign}" />
+            <Canvas x:Name="Options" Canvas.Left="576" Canvas.Top="130">
+                <Rectangle Width="17" Height="30" Margin="-8.5,-15" RadiusX="8.5" RadiusY="8.5" RenderTransformOrigin="0.5,0.5" Style="{StaticResource ShellPart}">
+                    <Rectangle.RenderTransform><RotateTransform Angle="11" /></Rectangle.RenderTransform>
+                </Rectangle>
+                <Path Canvas.Left="20" Style="{StaticResource Tick}" />
+            </Canvas>
+            <Path Canvas.Left="581" Canvas.Top="108" Data="M-5,0 H5 M-5,-3.5 H5 M-5,-7 H5" Style="{StaticResource Sign}" />
+            <Canvas x:Name="Mute" Canvas.Left="400" Canvas.Top="354">
+                <Rectangle Width="40" Height="11" Margin="-20,-5.5" RadiusX="5.5" RadiusY="5.5" Style="{StaticResource CorePart}" />
+                <Path Canvas.Left="33" Style="{StaticResource Tick}" />
+            </Canvas>
+            <Path Canvas.Left="400" Canvas.Top="374" Data="M-2.5,-5 A2.5,2.5 0 0 1 2.5,-5 V-1 A2.5,2.5 0 0 1 -2.5,-1 Z M-5.5,-2 A5.5,5.5 0 0 0 5.5,-2 M0,3.5 V6 M-6.5,-7 L6.5,6" StrokeThickness="1.6" Style="{StaticResource Sign}" />
+
+            <Canvas x:Name="PS" Canvas.Left="400" Canvas.Top="311">
+                <Ellipse Width="46" Height="46" Margin="-23" Style="{StaticResource CorePart}" />
+                <TextBlock Canvas.Left="-30" Canvas.Top="-11" Text="PS" Style="{StaticResource CoreLabel}" />
+                <Path Canvas.Left="36" Style="{StaticResource Tick}" />
+            </Canvas>
+
+            <Canvas x:Name="L3" Canvas.Left="279" Canvas.Top="298">
+                <Ellipse Width="108" Height="108" Margin="-54" Fill="Black" Stroke="{StaticResource Raised}" StrokeThickness="3" />
+                <Ellipse Width="112" Height="112" Margin="-56" Style="{StaticResource ClickRing}" />
+                <Canvas>
+                    <Canvas.RenderTransform><TranslateTransform x:Name="LeftCap" /></Canvas.RenderTransform>
+                    <Ellipse Width="90" Height="90" Margin="-45" Style="{StaticResource CorePart}" />
+                    <Ellipse Width="84" Height="84" Margin="-42" Stroke="{StaticResource Line}" StrokeThickness="10" StrokeDashArray="0.12 0.24325" Opacity="0.35" />
+                    <Ellipse Width="60" Height="60" Margin="-30" Fill="#20000000" Stroke="{StaticResource Line}" StrokeThickness="2" />
+                </Canvas>
+                <Path Canvas.Top="70" Style="{StaticResource Tick}" />
+            </Canvas>
+            <Canvas x:Name="R3" Canvas.Left="521" Canvas.Top="298">
+                <Ellipse Width="108" Height="108" Margin="-54" Fill="Black" Stroke="{StaticResource Raised}" StrokeThickness="3" />
+                <Ellipse Width="112" Height="112" Margin="-56" Style="{StaticResource ClickRing}" />
+                <Canvas>
+                    <Canvas.RenderTransform><TranslateTransform x:Name="RightCap" /></Canvas.RenderTransform>
+                    <Ellipse Width="90" Height="90" Margin="-45" Style="{StaticResource CorePart}" />
+                    <Ellipse Width="84" Height="84" Margin="-42" Stroke="{StaticResource Line}" StrokeThickness="10" StrokeDashArray="0.12 0.24325" Opacity="0.35" />
+                    <Ellipse Width="60" Height="60" Margin="-30" Fill="#20000000" Stroke="{StaticResource Line}" StrokeThickness="2" />
+                </Canvas>
+                <Path Canvas.Top="70" Style="{StaticResource Tick}" />
+            </Canvas>
+        </Canvas>
+    </Viewbox>
 </UserControl>
