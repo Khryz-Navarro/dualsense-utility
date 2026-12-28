@@ -1,5 +1,35 @@
 <UserControl x:Class="DualSenseUtility.DriftPanel"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid />
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:DualSenseUtility">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="16">
+            <TextBlock x:Name="Instruction" Style="{DynamicResource BodyTextBlockStyle}" />
+
+            <Grid Margin="0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Left stick" HorizontalAlignment="Center" Style="{DynamicResource BodyTextBlockStyle}" />
+                    <local:DriftTarget x:Name="LeftTarget" Margin="0,8" />
+                    <TextBlock x:Name="LeftVerdict" HorizontalAlignment="Center" Style="{DynamicResource BodyStrongTextBlockStyle}" />
+                    <TextBlock x:Name="LeftDetails" TextAlignment="Center" Style="{DynamicResource CaptionTextBlockStyle}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Right stick" HorizontalAlignment="Center" Style="{DynamicResource BodyTextBlockStyle}" />
+                    <local:DriftTarget x:Name="RightTarget" Margin="0,8" />
+                    <TextBlock x:Name="RightVerdict" HorizontalAlignment="Center" Style="{DynamicResource BodyStrongTextBlockStyle}" />
+                    <TextBlock x:Name="RightDetails" TextAlignment="Center" Style="{DynamicResource CaptionTextBlockStyle}" />
+                </StackPanel>
+            </Grid>
+
+            <Button Content="Start over" Click="StartOver" />
+
+            <TextBlock Margin="0,16,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Style="{DynamicResource CaptionTextBlockStyle}"
+                       Text="The deadzone is how much stick movement a game ignores. Most games let you set it: use at least the suggested value." />
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>
