@@ -19,8 +19,11 @@
             <Run x:Name="BatteryText" />
         </TextBlock>
 
-        <local:ControllerView x:Name="Drawing" Grid.Row="1" Margin="0,0,24,0" />
-        <!-- Between the grips, where nothing of the drawing is behind the text. -->
+        <local:ControllerView x:Name="Controller" Grid.Row="1" Margin="0,0,24,0" />
+        <!-- The model's license asks for this. -->
+        <TextBlock Grid.Row="1" VerticalAlignment="Bottom" Style="{DynamicResource CaptionTextBlockStyle}"
+                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="3D model by AHarmlessPotato, CC BY 4.0" />
+        <!-- On a card of its own, because the controller is behind the text. -->
         <Border x:Name="Message" Grid.Row="1" MaxWidth="360" Margin="0,0,24,0" Padding="24,20" HorizontalAlignment="Center" VerticalAlignment="Center"
                 Background="{DynamicResource SolidBackgroundFillColorQuarternaryBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8">
             <StackPanel>

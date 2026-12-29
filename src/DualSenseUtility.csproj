@@ -23,6 +23,10 @@
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild> <!-- keeps this PC's folder names out of the .exe -->
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="../model/playstation-5-dualsense.glb" LogicalName="controller.glb" />
+  </ItemGroup>
+
   <!-- WinForms is only here for the tray icon; importing its names everywhere clashes with WPF. -->
   <ItemGroup>
     <Using Remove="System.Windows.Forms" />

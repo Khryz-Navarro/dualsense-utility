@@ -61,7 +61,7 @@ public partial class MainWindow : Window
             ? ("Another program is holding the controller", "Close programs such as DS4Windows and it connects by itself.")
             : ("No controller connected", "Plug in the USB cable, or press the PS button if it is already paired with this PC.");
 
-        Drawing.Update(state, TestTab.IsSelected ? seen : Buttons.None, store.Active);
+        Controller.Update(state, TestTab.IsSelected ? seen : Buttons.None, store.Active);
         if (TestTab.IsSelected) Test.Update(state, seen);
         else if (DriftTab.IsSelected) Drift.Update(state, Stopwatch.GetElapsedTime(0));
         else Feel.Update(state);

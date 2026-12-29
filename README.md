@@ -4,7 +4,7 @@ A small Windows app for the PS5 DualSense controller. Check that every button an
 drift, set the lights and the feel of the triggers, and keep an eye on the battery from the tray. Built with **C#**
 and **WPF** on **.NET 10**, with no other packages.
 
-![The main window, with a live drawing of the controller next to the Test view](docs/screenshot.png)
+![The main window, with a live 3D model of the controller next to the Test view](docs/screenshot.png)
 
 > **Status:** early version (0.1) for Windows 11.
 > **[Download the app](https://github.com/Khryz-Navarro/dualsense-utility/releases/latest)** or
@@ -12,8 +12,8 @@ and **WPF** on **.NET 10**, with no other packages.
 
 ## What it does
 
-- **Test:** the drawing follows your controller live. Pressed buttons invert, triggers fill up, sticks and fingers on
-  the touchpad move, and every button that has worked gets a mark, so you can see which ones are left. Gyro and
+- **Test:** a 3D model of the controller follows yours live. Buttons light up, triggers and sticks move, and your fingers
+  show on the touchpad. Every button that has worked gets a check mark, so you can see which ones are left. Gyro and
   acceleration are shown in real units, using the calibration stored in your controller.
 - **Stick drift:** flick each stick a few times and let go. The app plots every spot where the stick comes to rest,
   tells you how far off center that is, and suggests a deadzone. It only measures; it never recalibrates.
@@ -31,7 +31,7 @@ You need 64-bit Windows 11 and a DualSense controller. The DualSense Edge should
 extra buttons aren't shown.
 
 1. Download `DualSenseUtility.exe` from the [latest release](https://github.com/Khryz-Navarro/dualsense-utility/releases/latest).
-   It is a single file of about 75 MB with everything inside, so there is nothing to install.
+   It is a single file of about 80 MB with everything inside, so there is nothing to install.
 2. Put it somewhere it can stay, such as your Documents folder, and open it.
 3. The app isn't signed, so Windows may say that it protected your PC. If you trust the app, choose **More info** and then
    **Run anyway**. Otherwise, build it yourself from the source below.
@@ -102,10 +102,16 @@ $env:DUALSENSE_TEST = 1; dotnet test
 
 ## Credits and legal
 
+The 3D controller is
+["Playstation 5 Dualsense"](https://sketchfab.com/3d-models/playstation-5-dualsense-878c1f882808477ab81c2fe86d5a3936) by
+[AHarmlessPotato](https://sketchfab.com/AHarmlessPotato), licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [file](model) is unchanged; the app moves and colors its
+parts. Everything else in this repo is under the [MIT license](LICENSE).
+
 What the controller's bytes mean comes from the Linux
 [hid-playstation driver](https://github.com/torvalds/linux/blob/master/drivers/hid/hid-playstation.c),
 [SDL](https://github.com/libsdl-org/SDL) and Nielk1's
 [notes on trigger effects](https://gist.github.com/Nielk1/6d54cc2c00d2201ccb8c2720ad7538db). No code was copied from them.
 
 DualSense and PlayStation are trademarks of Sony Interactive Entertainment. This project is not made, endorsed or
-supported by Sony. Use it at your own risk. [MIT license](LICENSE).
+supported by Sony. Use it at your own risk.

@@ -27,6 +27,9 @@ public partial class App : Application
             return;
         }
 
+        // The 3D model takes a third of a second to load. This way it is ready together with the window.
+        if (!inTray) Task.Run(() => ControllerModel.Pieces.Count);
+
         var store = new ProfileStore(ProfileStore.DefaultPath);
         var link = new ControllerLink { Profile = store.Untouched ? null : store.Active };
         var window = new MainWindow(link, store);

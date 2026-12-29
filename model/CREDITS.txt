@@ -1,0 +1,8 @@
+playstation-5-dualsense.glb
+
+"Playstation 5 Dualsense" by AHarmlessPotato (https://sketchfab.com/AHarmlessPotato)
+https://sketchfab.com/3d-models/playstation-5-dualsense-878c1f882808477ab81c2fe86d5a3936
+License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+
+Unchanged copy from Objaverse, the Allen Institute for AI's collection of Sketchfab models:
+https://huggingface.co/datasets/allenai/objaverse (glbs/000-053/878c1f882808477ab81c2fe86d5a3936.glb)
