@@ -3,35 +3,33 @@ using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
-using System.Windows.Shapes;
 
 namespace DualSenseUtility;
 
 /// <summary>The live 3D model of the controller. All places are in the model's own numbers, see ControllerModel.</summary>
 public partial class ControllerView : UserControl
 {
-    // Where each button is in the model, and which way from there its check mark goes.
-    static readonly (Buttons Button, Point3D Place, Vector Mark)[] Places =
+    static readonly (Buttons Button, Point3D Place)[] Places =
     [
-        (Buttons.DpadUp, new(-0.62, 0.38, 0.28), new(0, 0.12)),
-        (Buttons.DpadRight, new(-0.52, 0.27, 0.28), new(0.12, 0)),
-        (Buttons.DpadDown, new(-0.63, 0.18, 0.28), new(0, -0.12)),
-        (Buttons.DpadLeft, new(-0.72, 0.28, 0.28), new(-0.12, 0)),
-        (Buttons.Triangle, new(0.62, 0.42, 0.30), new(0, 0.10)),
-        (Buttons.Circle, new(0.77, 0.28, 0.29), new(0, -0.10)),
-        (Buttons.Cross, new(0.62, 0.13, 0.29), new(0, -0.10)),
-        (Buttons.Square, new(0.48, 0.28, 0.31), new(0, -0.10)),
-        (Buttons.L1, new(-0.62, 0.58, 0.12), new(-0.20, 0)),
-        (Buttons.R1, new(0.62, 0.58, 0.12), new(0.20, 0)),
-        (Buttons.L2, new(-0.61, 0.53, -0.12), new(-0.19, 0.06)),
-        (Buttons.R2, new(0.61, 0.53, -0.12), new(0.19, 0.06)),
-        (Buttons.Create, new(-0.47, 0.49, 0.29), new(-0.07, 0)),
-        (Buttons.Options, new(0.47, 0.49, 0.29), new(0.07, 0)),
-        (Buttons.L3, new(-0.32, 0, 0.36), new(0, -0.20)),
-        (Buttons.R3, new(0.32, 0, 0.36), new(0, -0.20)),
-        (Buttons.PS, new(0, 0.01, 0.25), new(0.11, 0)),
-        (Buttons.Touchpad, new(0, 0.42, 0.25), new(0.33, 0.14)),
-        (Buttons.Mute, new(0, -0.10, 0.22), new(0.09, 0)),
+        (Buttons.DpadUp, new(-0.62, 0.38, 0.28)),
+        (Buttons.DpadRight, new(-0.52, 0.27, 0.28)),
+        (Buttons.DpadDown, new(-0.63, 0.18, 0.28)),
+        (Buttons.DpadLeft, new(-0.72, 0.28, 0.28)),
+        (Buttons.Triangle, new(0.62, 0.42, 0.30)),
+        (Buttons.Circle, new(0.77, 0.28, 0.29)),
+        (Buttons.Cross, new(0.62, 0.13, 0.29)),
+        (Buttons.Square, new(0.48, 0.28, 0.31)),
+        (Buttons.L1, new(-0.62, 0.58, 0.12)),
+        (Buttons.R1, new(0.62, 0.58, 0.12)),
+        (Buttons.L2, new(-0.61, 0.53, -0.12)),
+        (Buttons.R2, new(0.61, 0.53, -0.12)),
+        (Buttons.Create, new(-0.47, 0.49, 0.29)),
+        (Buttons.Options, new(0.47, 0.49, 0.29)),
+        (Buttons.L3, new(-0.32, 0, 0.36)),
+        (Buttons.R3, new(0.32, 0, 0.36)),
+        (Buttons.PS, new(0, 0.01, 0.25)),
+        (Buttons.Touchpad, new(0, 0.42, 0.25)),
+        (Buttons.Mute, new(0, -0.10, 0.22)),
     ];
 
     static readonly InputState Idle = new(
@@ -44,8 +42,8 @@ public partial class ControllerView : UserControl
 
     public ControllerView() => InitializeComponent();
 
-    /// <summary>Called for every frame. A null state means nothing is connected; seen marks the buttons that already worked.</summary>
-    public void Update(InputState? state, Buttons seen, Profile profile)
+    /// <summary>Called for every frame. A null state means nothing is connected.</summary>
+    public void Update(InputState? state, Profile profile)
     {
         _parts ??= Build();
         Picture.Opacity = state is null ? 0.4 : 1;
@@ -69,7 +67,6 @@ public partial class ControllerView : UserControl
             });
             if (part.Button == Buttons.L3) part.Tilt(state.Left);
             if (part.Button == Buttons.R3) part.Tilt(state.Right);
-            part.Mark.Visibility = seen.HasFlag(part.Button) ? Visibility.Visible : Visibility.Hidden;
         }
         Show(Finger1, state.Touch1);
         Show(Finger2, state.Touch2);
@@ -77,12 +74,7 @@ public partial class ControllerView : UserControl
 
     List<Part> Build()
     {
-        var parts = Places.Select(place => new Part(place.Button, place.Place, new Path { Style = (Style)Resources["Mark"] })).ToList();
-        for (int i = 0; i < parts.Count; i++)
-        {
-            Marks.Children.Add(parts[i].Mark);
-            PutAt(parts[i].Mark, Places[i].Place + new Vector3D(Places[i].Mark.X, Places[i].Mark.Y, 0.03));
-        }
+        var parts = Places.Select(place => new Part(place.Button, place.Place)).ToList();
         var lightBar = ControllerModel.Pieces.MinBy(piece => (piece.Center - new Point3D(0, 0.40, 0.24)).Length);
         foreach (var piece in ControllerModel.Pieces)
         {
@@ -141,7 +133,7 @@ public partial class ControllerView : UserControl
     }
 
     /// <summary>One button, trigger or stick of the model.</summary>
-    sealed class Part(Buttons button, Point3D place, Path mark)
+    sealed class Part(Buttons button, Point3D place)
     {
         readonly SolidColorBrush _coat = new() { Opacity = 0 };
         readonly AxisAngleRotation3D _turn = new(new(1, 0, 0), 0);
@@ -151,7 +143,6 @@ public partial class ControllerView : UserControl
 
         public Buttons Button => button;
         public Point3D Place => place;
-        public Path Mark => mark;
 
         public void Add(GeometryModel3D piece)
         {

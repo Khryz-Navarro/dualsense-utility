@@ -4,6 +4,7 @@ using System.Windows.Automation;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Navigation;
 
 namespace DualSenseUtility;
 
@@ -33,6 +34,10 @@ public partial class MainWindow : Window
         store.Changed += () => stale = true;
         Tabs.SelectionChanged += (_, _) => stale = true;
 
+        AboutTitle.Text = $"DualSense Utility {typeof(MainWindow).Assembly.GetName().Version!.ToString(3)}";
+        PreviewMouseDown += (_, _) => { if (!About.IsMouseOver && !AboutButton.IsMouseOver) About.Visibility = Visibility.Collapsed; };
+        PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) About.Visibility = Visibility.Collapsed; };
+
         IsVisibleChanged += (_, _) => FollowVisibility();
         StateChanged += (_, _) => FollowVisibility();
         FollowVisibility();
@@ -61,11 +66,15 @@ public partial class MainWindow : Window
             ? ("Another program is holding the controller", "Close programs such as DS4Windows and it connects by itself.")
             : ("No controller connected", "Plug in the USB cable, or press the PS button if it is already paired with this PC.");
 
-        Controller.Update(state, TestTab.IsSelected ? seen : Buttons.None, store.Active);
+        Controller.Update(state, store.Active);
         if (TestTab.IsSelected) Test.Update(state, seen);
         else if (DriftTab.IsSelected) Drift.Update(state, Stopwatch.GetElapsedTime(0));
         else Feel.Update(state);
     }
+
+    void About_Clicked(object sender, RoutedEventArgs e) => About.Visibility = About.IsVisible ? Visibility.Collapsed : Visibility.Visible;
+
+    void Link_Clicked(object sender, RequestNavigateEventArgs e) => Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
 
     // WPF draws nonstop as long as anyone listens to Rendering, so this only listens while there is something to see.
     void FollowVisibility()

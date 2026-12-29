@@ -10,15 +10,6 @@
             <Setter Property="StrokeStartLineCap" Value="Round" />
             <Setter Property="StrokeEndLineCap" Value="Round" />
         </Style>
-        <!-- This gray stands out on the white shell, the dark parts and both windows. -->
-        <Style x:Key="Mark" TargetType="Path">
-            <Setter Property="Data" Value="M-6,0 L-2,5 L7,-6" />
-            <Setter Property="Stroke" Value="#7D818A" />
-            <Setter Property="StrokeThickness" Value="3.5" />
-            <Setter Property="StrokeLineJoin" Value="Round" />
-            <Setter Property="StrokeStartLineCap" Value="Round" />
-            <Setter Property="StrokeEndLineCap" Value="Round" />
-        </Style>
         <Style x:Key="Finger" TargetType="Ellipse">
             <Setter Property="Width" Value="20" />
             <Setter Property="Height" Value="20" />
@@ -63,7 +54,6 @@
             </Canvas>
             <Ellipse x:Name="Finger1" Style="{StaticResource Finger}" />
             <Ellipse x:Name="Finger2" Style="{StaticResource Finger}" />
-            <Canvas x:Name="Marks" />
         </Canvas>
     </Viewbox>
 </UserControl>

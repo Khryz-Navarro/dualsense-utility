@@ -13,7 +13,7 @@ and **WPF** on **.NET 10**, with no other packages.
 ## What it does
 
 - **Test:** a 3D model of the controller follows yours live. Buttons light up, triggers and sticks move, and your fingers
-  show on the touchpad. Every button that has worked gets a check mark, so you can see which ones are left. Gyro and
+  show on the touchpad. The app counts the buttons that have worked and lists the ones that are left. Gyro and
   acceleration are shown in real units, using the calibration stored in your controller.
 - **Stick drift:** flick each stick a few times and let go. The app plots every spot where the stick comes to rest,
   tells you how far off center that is, and suggests a deadzone. It only measures; it never recalibrates.

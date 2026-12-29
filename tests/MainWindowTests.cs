@@ -2,6 +2,8 @@ using System.IO;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Threading;
 
@@ -53,6 +55,16 @@ public class MainWindowTests
         Assert.IsTrue(Shows(window, "Message"));
     }
 
+    [STATestMethod, DataRow(false), DataRow(true)]
+    public void The_info_button_tells_who_made_this(bool dark)
+    {
+        var window = Draw("about", Normal, dark, LinkStatus.Connected, false, Samples.Busy, window => ((Button)window.FindName("AboutButton")).RaiseEvent(new(ButtonBase.ClickEvent)));
+        Assert.IsTrue(Shows(window, "About"));
+        static string Words(IEnumerable<Inline> parts) => string.Concat(parts.Select(part => part is Span link ? Words(link.Inlines) : ((Run)part).Text));
+        var lines = ((StackPanel)((Border)window.FindName("About")).Child).Children.Cast<TextBlock>().Select(line => Words(line.Inlines).Trim());
+        Assert.AreEqual("DualSense Utility 0.1.0 | Developed by Khryz Navarro | 3D model: Playstation 5 Dualsense by AHarmlessPotato, CC BY 4.0", string.Join(" | ", lines));
+    }
+
     [STATestMethod]
     public void A_battery_error_shows_no_number()
     {
@@ -97,14 +109,14 @@ public class MainWindowTests
     static MainWindow Create(ControllerLink link) =>
         new(link, new ProfileStore(Path.GetRandomFileName())) { Left = -20000, ShowActivated = false, ShowInTaskbar = false };
 
-    static MainWindow Draw(string name, Size size, bool dark, LinkStatus status, bool bluetooth, InputState? state)
+    static MainWindow Draw(string name, Size size, bool dark, LinkStatus status, bool bluetooth, InputState? state, Action<MainWindow>? then = null)
     {
         using var link = new ControllerLink();
         var window = Create(link);
         var content = (FrameworkElement)window.Content;
         window.Content = null;
         Snapshot.Save(content, $"window-{name}-{(dark ? "dark" : "light")}", size.Width, size.Height, dark,
-            () => window.Update(status, bluetooth, state, state is null ? Buttons.None : Samples.SomeSeen));
+            () => { window.Update(status, bluetooth, state, state is null ? Buttons.None : Samples.SomeSeen); then?.Invoke(window); });
         window.Close();
         return window;
     }

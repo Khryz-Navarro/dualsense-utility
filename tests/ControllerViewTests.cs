@@ -9,10 +9,10 @@ namespace DualSenseUtility.Tests;
 [TestClass, DoNotParallelize]
 public class ControllerViewTests
 {
-    static ControllerView Draw(string name, bool dark, InputState? state, Buttons seen = Buttons.None, Profile? profile = null, double width = 800, double height = 640)
+    static ControllerView Draw(string name, bool dark, InputState? state, Profile? profile = null, double width = 800, double height = 640)
     {
         var view = new ControllerView();
-        Snapshot.Save(view, $"controller-{name}-{(dark ? "dark" : "light")}", width, height, dark, () => view.Update(state, seen, profile ?? new()));
+        Snapshot.Save(view, $"controller-{name}-{(dark ? "dark" : "light")}", width, height, dark, () => view.Update(state, profile ?? new()));
         return view;
     }
 
@@ -31,18 +31,18 @@ public class ControllerViewTests
     [STATestMethod, DataRow(false), DataRow(true)]
     public void Shows_fingers_and_player_lights(bool dark)
     {
-        var view = Draw("busy", dark, Samples.Busy, Samples.SomeSeen, new() { PlayerLights = 0b00011 });
+        var view = Draw("busy", dark, Samples.Busy, new() { PlayerLights = 0b00011 });
         Assert.AreEqual(Visibility.Visible, Find<UIElement>(view, "Finger1").Visibility);
         Assert.AreEqual(Visibility.Visible, Find<UIElement>(view, "Finger2").Visibility);
         CollectionAssert.AreEqual(new[] { 1, 1, 0.2, 0.2, 0.2 }, PlayerLights(view));
 
-        Draw("busy-small", dark, Samples.Busy, Samples.SomeSeen, width: 560, height: 440);
+        Draw("busy-small", dark, Samples.Busy, width: 560, height: 440);
     }
 
     [STATestMethod, DataRow(false), DataRow(true)]
     public void Fades_without_a_controller(bool dark)
     {
-        var view = Draw("disconnected", dark, null, Samples.SomeSeen, new() { PlayerLights = 0b11111 });
+        var view = Draw("disconnected", dark, null, new() { PlayerLights = 0b11111 });
         Assert.AreEqual(0.4, Find<UIElement>(view, "Picture").Opacity);
         Assert.AreEqual(0, LightBar(view).A);
         Assert.IsTrue(PlayerLights(view).All(light => light < 0.5));
@@ -55,7 +55,7 @@ public class ControllerViewTests
         Assert.AreEqual(0, LightBar(Draw("black-light-bar", true, Samples.Resting, profile: new() { R = 0, G = 0, B = 0 })).A);
 
         var view = new ControllerView();
-        view.Update(Samples.Resting, Buttons.None, new() { R = 64, G = 32, B = 0 });
+        view.Update(Samples.Resting, new() { R = 64, G = 32, B = 0 });
         var dim = LightBar(view);
         Assert.AreEqual((255, 127, 0), (dim.R, dim.G, dim.B));
         Assert.IsTrue(dim.A is > 0 and < 255);
@@ -84,22 +84,15 @@ public class ControllerViewTests
         ((MaterialGroup)part.Material).Children.OfType<DiffuseMaterial>().Any(material => material.Brush is SolidColorBrush { Opacity: > 0 });
 
     [STATestMethod]
-    public void Every_button_lights_up_itself_and_gets_its_own_mark()
+    public void Every_button_lights_up_itself_and_no_other()
     {
         var view = new ControllerView();
-        view.Update(Samples.Resting, Buttons.None, new());
-        var marks = Find<Canvas>(view, "Marks").Children.Cast<UIElement>().ToList();
-        Assert.HasCount(Spots.Count, marks);
         foreach (var (button, spot) in Spots)
         {
             // Triggers show how far they are pulled.
-            view.Update(Samples.Resting with { Buttons = button, L2 = (byte)(button == Buttons.L2 ? 255 : 0), R2 = (byte)(button == Buttons.R2 ? 255 : 0) }, button, new());
+            view.Update(Samples.Resting with { Buttons = button, L2 = (byte)(button == Buttons.L2 ? 255 : 0), R2 = (byte)(button == Buttons.R2 ? 255 : 0) }, new());
             Assert.IsTrue(HasColor(PartAt(view, spot)), $"{button} pressed");
             Assert.IsFalse(Spots.Any(other => other.Key != button && HasColor(PartAt(view, other.Value))), $"{button} pressed, and another one shows it too");
-
-            var mark = marks.Single(mark => mark.Visibility == Visibility.Visible);
-            var nearest = Spots.MinBy(other => (other.Value - new Point(Canvas.GetLeft(mark), Canvas.GetTop(mark))).Length).Key;
-            Assert.IsTrue(nearest == button || button == Buttons.Touchpad, $"the mark of {button} is at {nearest}");
         }
     }
 
@@ -107,12 +100,12 @@ public class ControllerViewTests
     public void Sticks_and_triggers_follow()
     {
         var view = new ControllerView();
-        view.Update(Samples.Resting, Buttons.None, new());
+        view.Update(Samples.Resting, new());
         GeometryModel3D left = PartAt(view, Spots[Buttons.L3]), right = PartAt(view, Spots[Buttons.R3]), trigger = PartAt(view, Spots[Buttons.L2]);
         // Where a point of a part goes. In the model, X points to the right and Y up; a stick reports 0 for the left and for up.
         Vector3D Move(GeometryModel3D part, Point3D point, InputState state)
         {
-            view.Update(state, Buttons.None, new());
+            view.Update(state, new());
             return part.Transform.Transform(point) - point;
         }
         foreach (var (stick, x) in new[] { (left, -0.32), (right, 0.32) })
@@ -137,7 +130,7 @@ public class ControllerViewTests
         var view = new ControllerView();
         foreach (var (x, y) in new[] { (0, 0), (1919, 0), (0, 1079), (1919, 1079) })
         {
-            view.Update(Samples.Resting with { Touch1 = new(true, x, y) }, Buttons.None, new());
+            view.Update(Samples.Resting with { Touch1 = new(true, x, y) }, new());
             var finger = Find<UIElement>(view, "Finger1");
             Assert.AreSame(PartAt(view, Spots[Buttons.Touchpad]), PartAt(view, new(Canvas.GetLeft(finger), Canvas.GetTop(finger))), $"{x}, {y}");
         }

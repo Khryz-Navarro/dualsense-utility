@@ -14,15 +14,33 @@
         </Grid.ColumnDefinitions>
 
         <TextBlock x:Name="Connection" VerticalAlignment="Center" Style="{DynamicResource BodyStrongTextBlockStyle}" />
-        <TextBlock x:Name="Battery" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{DynamicResource BodyTextBlockStyle}">
-            <Run x:Name="BatteryShape" BaselineAlignment="Center" FontFamily="{DynamicResource SymbolThemeFontFamily}" FontSize="24" />
-            <Run x:Name="BatteryText" />
-        </TextBlock>
+        <StackPanel Grid.Column="1" HorizontalAlignment="Right" Orientation="Horizontal">
+            <TextBlock x:Name="Battery" VerticalAlignment="Center" Style="{DynamicResource BodyTextBlockStyle}">
+                <Run x:Name="BatteryShape" BaselineAlignment="Center" FontFamily="{DynamicResource SymbolThemeFontFamily}" FontSize="24" />
+                <Run x:Name="BatteryText" />
+            </TextBlock>
+            <Button x:Name="AboutButton" Margin="8,0,0,0" Padding="7" VerticalAlignment="Center" Background="Transparent" BorderBrush="Transparent"
+                    FontFamily="{DynamicResource SymbolThemeFontFamily}" FontSize="16" Content="&#xE946;"
+                    AutomationProperties.Name="About this app" ToolTip="About this app" Click="About_Clicked" />
+        </StackPanel>
+        <!-- The model's license asks for its author, its source and the license itself. -->
+        <Border x:Name="About" Grid.Row="1" Grid.Column="1" Width="320" Padding="16,12,16,16" HorizontalAlignment="Right" VerticalAlignment="Top" Panel.ZIndex="1" Visibility="Collapsed"
+                Background="{DynamicResource SolidBackgroundFillColorQuarternaryBrush}" BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8">
+            <StackPanel>
+                <TextBlock x:Name="AboutTitle" Style="{DynamicResource BodyStrongTextBlockStyle}" />
+                <TextBlock Style="{DynamicResource BodyTextBlockStyle}" Text="Developed by Khryz Navarro" />
+                <TextBlock Margin="0,12,0,0" Style="{DynamicResource BodyTextBlockStyle}" TextWrapping="Wrap">
+                    3D model:
+                    <Hyperlink Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" RequestNavigate="Link_Clicked"
+                               NavigateUri="https://sketchfab.com/3d-models/playstation-5-dualsense-878c1f882808477ab81c2fe86d5a3936">Playstation 5 Dualsense</Hyperlink>
+                    by AHarmlessPotato,
+                    <Hyperlink Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" RequestNavigate="Link_Clicked"
+                               NavigateUri="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Hyperlink>
+                </TextBlock>
+            </StackPanel>
+        </Border>
 
         <local:ControllerView x:Name="Controller" Grid.Row="1" Margin="0,0,24,0" />
-        <!-- The model's license asks for this. -->
-        <TextBlock Grid.Row="1" VerticalAlignment="Bottom" Style="{DynamicResource CaptionTextBlockStyle}"
-                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="3D model by AHarmlessPotato, CC BY 4.0" />
         <!-- On a card of its own, because the controller is behind the text. -->
         <Border x:Name="Message" Grid.Row="1" MaxWidth="360" Margin="0,0,24,0" Padding="24,20" HorizontalAlignment="Center" VerticalAlignment="Center"
                 Background="{DynamicResource SolidBackgroundFillColorQuarternaryBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8">
