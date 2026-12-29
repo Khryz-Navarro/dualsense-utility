@@ -35,6 +35,7 @@ public partial class App : Application
         var window = new MainWindow(link, store);
         var tray = new TrayIcon();
         var alert = new BatteryAlert();
+        InputState? lastChecked = null;
         bool quitting = false, toldAboutTray = false;
 
         store.Changed += () => link.Profile = store.Active;
@@ -65,7 +66,10 @@ public partial class App : Application
 
         void CheckBattery()
         {
-            if (link.State is { } state && alert.Update(state.Battery, state.Power))
+            // While the window is hidden, a new reading comes every 10 seconds too. One must not count twice.
+            if (link.State is not { } state || ReferenceEquals(state, lastChecked)) return;
+            lastChecked = state;
+            if (alert.Update(state.Battery, state.Power))
                 tray.Notify("Controller battery is low", $"About {state.Battery}% left. Plug it in soon.");
         }
 
@@ -75,6 +79,7 @@ public partial class App : Application
             quitting = true;
             window.Hide(); // Before saving, because this also takes over what is still being typed.
             store.Save();
+            onlyCopy.Dispose(); // From here on, a new copy can start. Letting go of the controller can take a second.
             tray.Dispose();
             link.Dispose();
             Shutdown();

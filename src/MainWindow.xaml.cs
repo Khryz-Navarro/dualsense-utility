@@ -23,10 +23,12 @@ public partial class MainWindow : Window
     {
         (this.link, this.store) = (link, store);
         InitializeComponent();
+        // A small screen with large scaling has less room than the default size.
+        (Width, Height) = (Math.Min(Width, SystemParameters.WorkArea.Width), Math.Min(Height, SystemParameters.WorkArea.Height));
 
         Feel.Store = store;
         Feel.Buzz += link.Buzz;
-        Feel.ApplyAgain += () => { link.Profile = store.Active; link.Resend(); };
+        Feel.ApplyAgain += () => { store.Confirm(); link.Resend(); };
         Test.StartOver += () => { link.ResetSeen(); stale = true; };
 
         // Everything on screen that can change while the reading stays the same.

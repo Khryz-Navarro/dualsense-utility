@@ -1,5 +1,3 @@
-using System.Numerics;
-
 namespace DualSenseUtility.Tests;
 
 /// <summary>Made-up readings for drawing the views without a controller.</summary>
@@ -8,7 +6,7 @@ static class Samples
     public static readonly InputState Resting = new(
         new(128, 127), new(129, 128), 0, 0, Buttons.None,
         default, default, new(0.1f, -0.2f, 0), new(0.02f, 0.98f, 0.19f),
-        65, PowerState.Discharging, 50_000_000);
+        65, PowerState.Discharging);
 
     public static readonly InputState Busy = Resting with
     {

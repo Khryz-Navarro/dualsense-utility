@@ -23,6 +23,7 @@ public partial class FeelPanel : UserControl
     bool _showing;
     /// <summary>The light bar's color at full brightness. Black has none of its own, so the last one is kept.</summary>
     Color _fullColor = Colors.White;
+    string? _shownName, _shownCode;
 
     public FeelPanel()
     {
@@ -33,7 +34,12 @@ public partial class FeelPanel : UserControl
             dot.SetResourceReference(Shape.StrokeProperty, "ControlStrongStrokeColorDefaultBrush");
             var preset = new Button { Content = dot, ToolTip = name, Margin = new(2, 0, 2, 0), Padding = new(0, 5, 0, 5), HorizontalAlignment = HorizontalAlignment.Stretch };
             AutomationProperties.SetName(preset, name);
-            preset.Click += (_, _) => SetColor(color);
+            preset.Click += (_, _) =>
+            {
+                var before = Store?.Active;
+                SetColor(color);
+                if (Store?.Active == before) ApplyAgain?.Invoke(); // the controller may still have another color
+            };
             PresetRow.Children.Add(preset);
         }
         for (var i = 0; i < 5; i++)
@@ -106,7 +112,7 @@ public partial class FeelPanel : UserControl
         if (ProfileBox.ItemsSource is not string[] shown || !shown.SequenceEqual(names)) ProfileBox.ItemsSource = names;
         ProfileBox.SelectedIndex = Store.ActiveIndex;
         DeleteButton.IsEnabled = names.Length > 1;
-        NameBox.Text = profile.Name;
+        ShowText(NameBox, profile.Name, ref _shownName);
 
         ShowColor(Color.FromRgb(profile.R, profile.G, profile.B));
         for (var i = 0; i < 5; i++)
@@ -117,10 +123,24 @@ public partial class FeelPanel : UserControl
         }
 
         VibrationSlider.Value = profile.VibrationStrength;
-        VibrationText.Text = Eighths(profile.VibrationStrength);
+        ShowValue(VibrationSlider, VibrationText, Eighths(profile.VibrationStrength));
 
         ShowTrigger(EditsR2 ? profile.R2 : profile.L2);
         _showing = false;
+    }
+
+    /// <summary>Leaves alone what is being typed, unless the box has something new to show. A slider can change before the box has lost the focus.</summary>
+    static void ShowText(TextBox box, string text, ref string? shown)
+    {
+        if (!box.IsFocused || text != shown) box.Text = text;
+        shown = text;
+    }
+
+    /// <summary>Screen readers say the slider's own number, such as 6, so they also get the text, such as 70%.</summary>
+    static void ShowValue(Slider slider, TextBlock text, string value)
+    {
+        text.Text = value;
+        AutomationProperties.SetHelpText(slider, value);
     }
 
     void ShowProblem()
@@ -141,12 +161,12 @@ public partial class FeelPanel : UserControl
                 _fullColor = Color.FromRgb(Full(color.R), Full(color.G), Full(color.B));
             }
             if (color.R != color.G || color.G != color.B) // gray has no place on the color wheel
-                HueSlider.Value = System.Drawing.Color.FromArgb(color.R, color.G, color.B).GetHue();
+                HueSlider.Value = Math.Round(System.Drawing.Color.FromArgb(color.R, color.G, color.B).GetHue());
         }
         BrightestStop.Color = _fullColor;
         HueSlider.Resources["SliderThumbBackground"] = new SolidColorBrush(OnTheWheel(HueSlider.Value));
         BrightnessSlider.Resources["SliderThumbBackground"] = new SolidColorBrush(color);
-        HexBox.Text = $"#{color.R:X2}{color.G:X2}{color.B:X2}";
+        ShowText(HexBox, $"#{color.R:X2}{color.G:X2}{color.B:X2}", ref _shownCode);
     }
 
     void ShowTrigger(TriggerSetting trigger)
@@ -158,13 +178,13 @@ public partial class FeelPanel : UserControl
         StartSlider.Minimum = click ? 2 : 0;
         StartSlider.Maximum = click ? 7 : 9;
         StartSlider.Value = trigger.Start;
-        StartText.Text = $"{trigger.Start * 10}%";
+        ShowValue(StartSlider, StartText, $"{trigger.Start * 10}%");
         EndSlider.Value = trigger.End;
-        EndText.Text = $"{(trigger.End + 1) * 10}%";
+        ShowValue(EndSlider, EndText, $"{(trigger.End + 1) * 10}%");
         StrengthSlider.Value = trigger.Strength;
-        StrengthText.Text = Eighths(trigger.Strength);
+        ShowValue(StrengthSlider, StrengthText, Eighths(trigger.Strength));
         SpeedSlider.Value = trigger.Frequency;
-        SpeedText.Text = $"{trigger.Frequency} Hz";
+        ShowValue(SpeedSlider, SpeedText, $"{trigger.Frequency} Hz");
 
         ShowOnlyIf(StartRow, trigger.Mode != TriggerMode.Off);
         ShowOnlyIf(EndRow, click);
@@ -196,6 +216,14 @@ public partial class FeelPanel : UserControl
         if (!_showing) Store?.Select(ProfileBox.SelectedIndex);
     }
 
+    /// <summary>With the focus, a closed box would switch profiles when someone scrolls over it.</summary>
+    void ProfileBox_Wheel(object sender, MouseWheelEventArgs e)
+    {
+        if (ProfileBox.IsDropDownOpen) return;
+        e.Handled = true;
+        ((UIElement)ProfileBox.Parent).RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = MouseWheelEvent });
+    }
+
     void New_Click(object sender, RoutedEventArgs e)
     {
         Store?.Add("New profile");
@@ -210,7 +238,11 @@ public partial class FeelPanel : UserControl
         if (answer == MessageBoxResult.OK) Store?.Remove();
     }
 
-    void Name_Entered(object sender, RoutedEventArgs e) => Edit(p => p with { Name = NameBox.Text });
+    void Name_Entered(object sender, RoutedEventArgs e)
+    {
+        _shownName = null; // or Show would keep the text instead of showing what became of it
+        Edit(p => p with { Name = NameBox.Text });
+    }
 
     void Hue_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
@@ -224,6 +256,7 @@ public partial class FeelPanel : UserControl
 
     void Hex_Entered(object sender, RoutedEventArgs e)
     {
+        _shownCode = null;
         var digits = HexBox.Text.Trim().TrimStart('#');
         if (digits.Length == 6 && int.TryParse(digits, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var rgb))
             SetColor(Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb));

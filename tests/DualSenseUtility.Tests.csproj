@@ -15,4 +15,15 @@
     <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
   </ItemGroup>
 
+  <!-- LinkTests run the app's own ControllerLink.cs against FakeController.cs: in that namespace it finds the fake's Native instead of Windows. -->
+  <Target Name="ConnectTheFakeController" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <LinkCode>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/../src/Hid/ControllerLink.cs').Replace('namespace DualSenseUtility;', 'namespace DualSenseUtility.Fake;').Replace('Settle = 4000', 'Settle = 300'))</LinkCode>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(IntermediateOutputPath)ControllerLink.fake.cs" Lines="$([MSBuild]::Escape($(LinkCode)))" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(IntermediateOutputPath)ControllerLink.fake.cs" />
+    </ItemGroup>
+  </Target>
+
 </Project>

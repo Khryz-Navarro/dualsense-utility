@@ -82,6 +82,12 @@ public sealed class ProfileStore
         OnChanged();
     }
 
+    /// <summary>The user wants the active profile as it is, even on a first run, when nothing was changed yet.</summary>
+    public void Confirm()
+    {
+        if (Untouched) OnChanged();
+    }
+
     /// <summary>Adds a copy of the active profile and selects it.</summary>
     public void Add(string name)
     {

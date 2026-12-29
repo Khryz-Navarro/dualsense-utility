@@ -66,6 +66,18 @@ public class ProfileStoreTests
     }
 
     [TestMethod]
+    public void Confirming_the_first_profile_counts_as_a_change()
+    {
+        var store = new ProfileStore(FilePath);
+        var changes = 0;
+        store.Changed += () => changes++;
+        store.Confirm();
+        store.Confirm();
+        store.Save();
+        Assert.AreEqual((1, false, true), (changes, store.Untouched, File.Exists(FilePath)));
+    }
+
+    [TestMethod]
     public void Saving_writes_only_after_a_change()
     {
         var store = Load();

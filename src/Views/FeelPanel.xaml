@@ -14,7 +14,7 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <ComboBox x:Name="ProfileBox" AutomationProperties.Name="Profile" SelectionChanged="Profile_Picked">
+                <ComboBox x:Name="ProfileBox" AutomationProperties.Name="Profile" SelectionChanged="Profile_Picked" PreviewMouseWheel="ProfileBox_Wheel">
                     <ComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
@@ -28,6 +28,8 @@
                 <TextBlock Width="96" Text="Name" VerticalAlignment="Center" />
                 <TextBox x:Name="NameBox" AutomationProperties.Name="Name of this profile" MaxLength="40" LostFocus="Name_Entered" KeyDown="Box_KeyDown" />
             </DockPanel>
+            <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Text="Changes are saved in this profile at once. To keep it as it is, press New first."
+                       Style="{DynamicResource CaptionTextBlockStyle}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
 
             <TextBlock Margin="0,24,0,0" Text="Light bar" Style="{DynamicResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Margin="0,8,0,0">
@@ -99,7 +101,7 @@
                 <TextBlock x:Name="VibrationText" Grid.Column="1" TextAlignment="Right" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
                 <Button Grid.Column="2" Margin="12,0,0,0" Content="Test" AutomationProperties.Name="Test the vibration" Click="Buzz_Click" />
             </Grid>
-            <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Text="Applies to every game until you switch the controller off."
+            <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Text="Applies to every game while this app is running, also in the tray."
                        Style="{DynamicResource CaptionTextBlockStyle}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
 
             <TextBlock Margin="0,24,0,0" Text="Triggers" Style="{DynamicResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />

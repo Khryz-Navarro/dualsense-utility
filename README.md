@@ -22,8 +22,8 @@ and **WPF** on **.NET 10**, with no other packages.
   connects.
 - **Battery in the tray:** the level next to the clock, and one warning when it drops to about 15%.
 
-It works over USB and Bluetooth. Nothing is sent to the controller until you change something in **Lights & feel**, and
-nothing is ever written to its permanent memory.
+It works over USB and Bluetooth. None of your controller's settings change until you change something in
+**Lights & feel**, and nothing is ever written to its permanent memory.
 
 ## Get the app
 
@@ -34,9 +34,11 @@ extra buttons aren't shown.
    It is a single file of about 80 MB with everything inside, so there is nothing to install.
 2. Put it somewhere it can stay, such as your Documents folder, and open it.
 3. The app isn't signed, so Windows may say that it protected your PC. If you trust the app, choose **More info** and then
-   **Run anyway**. Otherwise, build it yourself from the source below.
+   **Run anyway**. Otherwise, build it yourself from the source below. If **Smart App Control** is on, Windows may block
+   the app without offering **Run anyway**.
 
-To remove the app, turn off **Start with Windows** in its tray menu, choose **Exit**, and delete the file.
+To remove the app, turn off **Start with Windows** in its tray menu, choose **Exit**, and delete the file. You can then
+delete the folders `%APPDATA%\DualSenseUtility` (your profiles) and `%TEMP%\.net\DualSenseUtility` as well.
 
 ## Run from source
 
@@ -74,8 +76,8 @@ dotnet publish src -r win-x64 -o dist
 - **There is no tray icon.** Windows 11 hides new icons behind the **^** arrow. Drag it out next to the clock once.
 - **My colors don't stay.** Steam also sets the light bar, and the last one to write wins. Press **Apply again**.
 - **An older game stopped seeing the controller over Bluetooth.** To read the battery, touchpad and motion sensors, the
-  app switches the controller to its full mode, which some older (DirectInput) games can't read. Turn the controller off
-  and on, or use the USB cable, where this doesn't happen.
+  app switches the controller to its full mode, which some older (DirectInput) games can't read. Exit the app from its
+  tray icon, then turn the controller off and on. Or use the USB cable, where this doesn't happen.
 - **"Another program is holding the controller."** A program such as DS4Windows has opened it for itself alone. Close it,
   and the app connects by itself.
 
@@ -93,8 +95,8 @@ dotnet publish src -r win-x64 -o dist
 dotnet test
 ```
 
-The tests also save a picture of every view, in light and dark, to `tests/snapshots`. The tests that use a real
-controller only run when you ask for them, because they make it vibrate:
+The tests also save a picture of every view, in light and dark, to `tests/snapshots`. The tests that make a real
+controller vibrate only run when you ask for them:
 
 ```powershell
 $env:DUALSENSE_TEST = 1; dotnet test

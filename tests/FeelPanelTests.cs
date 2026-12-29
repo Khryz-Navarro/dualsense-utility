@@ -29,13 +29,10 @@ public class FeelPanelTests
         return (store, new FeelPanel { Store = store });
     }
 
-    static IEnumerable<DependencyObject> Inside(DependencyObject root) =>
-        LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>().SelectMany(child => Inside(child).Prepend(child));
-
     static string NameOf(UIElement element) => UIElementAutomationPeer.CreatePeerForElement(element).GetName();
 
     /// <summary>Finds a control the way a screen reader does: by its accessible name.</summary>
-    static T Get<T>(FeelPanel panel, string name) where T : UIElement => Inside(panel).OfType<T>().Single(element => NameOf(element) == name);
+    static T Get<T>(FeelPanel panel, string name) where T : UIElement => Snapshot.Inside(panel).OfType<T>().Single(element => NameOf(element) == name);
 
     static bool IsShown(FrameworkElement control) => ((FrameworkElement)control.Parent).Visibility == Visibility.Visible;
     static void Press(ButtonBase button) => button.RaiseEvent(new(ButtonBase.ClickEvent));
@@ -101,7 +98,7 @@ public class FeelPanelTests
             L2 = new() { Mode = TriggerMode.Vibration, Start = 0, Strength = 8, Frequency = 55 },
             R2 = new() { Mode = TriggerMode.Resistance, Start = 9 },
         }, store.Active);
-        CollectionAssert.IsSubsetOf(new[] { "12%", "90%", "75%" }, Inside(panel).OfType<TextBlock>().Select(t => t.Text).ToArray());
+        CollectionAssert.IsSubsetOf(new[] { "12%", "90%", "75%" }, Snapshot.Inside(panel).OfType<TextBlock>().Select(t => t.Text).ToArray());
     }
 
     [STATestMethod]
@@ -160,7 +157,7 @@ public class FeelPanelTests
     public void Each_trigger_shows_its_own_values()
     {
         var (store, panel) = Open(new() { L2 = Shake with { Start = 1, Strength = 2, Frequency = 7 }, R2 = Click with { Start = 4, End = 5, Strength = 3 } });
-        var graph = Inside(panel).OfType<ForceGraph>().Single();
+        var graph = Snapshot.Inside(panel).OfType<ForceGraph>().Single();
 
         void Check(string trigger, string effect, int start, int strength, byte finger, string inWords)
         {
@@ -258,6 +255,62 @@ public class FeelPanelTests
     }
 
     [STATestMethod]
+    public void What_is_being_typed_survives_a_change_somewhere_else()
+    {
+        // A slider changes before the box loses the focus, and only then does the box hand over its text.
+        var (store, panel) = Open();
+        FocusManager.SetIsFocusScope(panel, true);
+        void Type(string name, string text)
+        {
+            FocusManager.SetFocusedElement(panel, Get<TextBox>(panel, name));
+            Get<TextBox>(panel, name).Text = text;
+        }
+
+        Type("Name of this profile", "Racing");
+        Get<Slider>(panel, "Vibration strength").Value = 7;
+        Type("Color code, such as #0048FF", "#FF0000");
+        Get<Slider>(panel, "Vibration strength").Value = 6;
+        FocusManager.SetFocusedElement(panel, null);
+        Assert.AreEqual(("Racing", "#FF0000", 6), (store.Active.Name, Color(store), store.Active.VibrationStrength));
+
+        // A color slider is about the same thing, so the newer of the two wins.
+        Type("Color code, such as #0048FF", "#00FF00");
+        Get<Slider>(panel, "Brightness").Value = 40;
+        FocusManager.SetFocusedElement(panel, null);
+        Assert.AreEqual("#660000", Color(store));
+    }
+
+    [STATestMethod]
+    public void A_preset_is_applied_even_if_the_profile_already_has_its_color()
+    {
+        var (store, panel) = Open();
+        var applied = 0;
+        panel.ApplyAgain += () => applied++;
+        Press(Get<Button>(panel, "Blue"));
+        Assert.AreEqual(1, applied);
+        Press(Get<Button>(panel, "Red"));
+        Assert.AreEqual((1, "#FF0000"), (applied, Color(store)));
+    }
+
+    [STATestMethod]
+    public void The_wheel_scrolls_instead_of_switching_profiles()
+    {
+        var (store, panel) = Open();
+        var scrolled = 0;
+        panel.AddHandler(UIElement.MouseWheelEvent, new MouseWheelEventHandler((_, _) => scrolled++), handledEventsToo: true);
+        var wheel = new MouseWheelEventArgs(Mouse.PrimaryDevice, 0, -120) { RoutedEvent = UIElement.PreviewMouseWheelEvent };
+        Get<ComboBox>(panel, "Profile").RaiseEvent(wheel);
+        Assert.AreEqual((true, 1), (wheel.Handled, scrolled));
+    }
+
+    [STATestMethod]
+    public void Screen_readers_get_the_percentage_next_to_a_slider()
+    {
+        var (_, panel) = Open(new() { L2 = Click with { End = 6 } });
+        Assert.AreEqual("70%", AutomationProperties.GetHelpText(Get<Slider>(panel, "Gives way at")));
+    }
+
+    [STATestMethod]
     public void Changes_are_saved_after_a_moment_without_disturbing_typing()
     {
         var (_, panel) = Open();
@@ -284,7 +337,7 @@ public class FeelPanelTests
         var (store, panel) = Open();
         Snapshot.Save(panel, $"feel-problem-{(dark ? "dark" : "light")}", 380, 300, dark);
 
-        var message = Inside(panel).OfType<TextBlock>().Single(text => text.Text == store.Problem);
+        var message = Snapshot.Inside(panel).OfType<TextBlock>().Single(text => text.Text == store.Problem);
         Assert.AreEqual(Visibility.Visible, message.Visibility);
     }
 
@@ -292,7 +345,7 @@ public class FeelPanelTests
     public void Everything_you_can_use_has_an_accessible_name()
     {
         var (_, panel) = Open(new() { L2 = Click });
-        var controls = Inside(panel).OfType<Control>().Where(control => control is ButtonBase or Selector or TextBox or Slider or ForceGraph).ToArray();
+        var controls = Snapshot.Inside(panel).OfType<Control>().Where(control => control is ButtonBase or Selector or TextBox or Slider or ForceGraph).ToArray();
         Assert.IsNotEmpty(controls);
         foreach (var control in controls) Assert.AreNotEqual("", NameOf(control), control.ToString());
     }

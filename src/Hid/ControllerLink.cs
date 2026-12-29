@@ -14,6 +14,10 @@ public sealed class ControllerLink : IDisposable
     /// <summary>Parts of the paths Windows lists: DualSense and DualSense Edge, USB before Bluetooth.</summary>
     static readonly string[] Ids = ["vid_054c&pid_0ce6", "vid_054c&pid_0df2", "vid&0002054c_pid&0ce6", "vid&0002054c_pid&0df2"];
 
+    // Milliseconds from a connect to the profile. The controller ignores lights until its Bluetooth light animation is over,
+    // and Steam sets its own right after a connect. This lets both go first.
+    const int Settle = 4000;
+
     // The UI thread and the loop share these.
     volatile LinkStatus status;
     volatile bool bluetooth, background, resend, buzz;
@@ -27,6 +31,10 @@ public sealed class ControllerLink : IDisposable
     Task? loop;
     (LinkStatus, bool, int?, PowerState?) reported;
 
+    // Only the loop uses these. They outlive a connection, because the controller keeps its settings when only the cable goes.
+    bool changed;   // a profile was sent
+    long buzzUntil; // 0 when there is no buzz
+
     /// <summary>Status, connection type, battery or charging changed. Raised on the thread that called Start.</summary>
     public event Action? Changed;
 
@@ -36,7 +44,7 @@ public sealed class ControllerLink : IDisposable
     /// <summary>The newest reading, or null when nothing is connected.</summary>
     public InputState? State => state;
 
-    /// <summary>Every button pressed since the last ResetSeen, including taps too short to see.</summary>
+    /// <summary>Every button pressed and let go since the last ResetSeen, so a stuck one is not in it. Taps too short to see count.</summary>
     public Buttons Seen => (Buttons)seen;
     public void ResetSeen() => seen = 0;
 
@@ -133,7 +141,7 @@ public sealed class ControllerLink : IDisposable
         var motion = MotionScale.Parse(Feature(device, 0x05, 41));
 
         var input = new byte[caps.InputReportByteLength];
-        long connectedAt = 0, buzzUntil = 0; // buzzUntil is 0 when there is no buzz
+        long connectedAt = 0;
         Profile? sent = null;
         int sequence = 0;
         ValueTask Write(Profile? next, Profile? previous, CancellationToken token, bool releaseLights = false) => stream.WriteAsync(
@@ -159,9 +167,9 @@ public sealed class ControllerLink : IDisposable
                     connectedAt = now;
                     buzz = false; // asked for before there was a controller
                 }
+                Interlocked.Or(ref seen, (int)((state?.Buttons ?? 0) & ~reading.Buttons));
                 state = reading;
                 status = LinkStatus.Connected;
-                Interlocked.Or(ref seen, (int)reading.Buttons);
                 Notify();
 
                 bool startBuzz = Interlocked.Exchange(ref buzz, false);
@@ -171,16 +179,14 @@ public sealed class ControllerLink : IDisposable
                     await Write(null, null, TwoSeconds());
                 }
 
-                // The controller ignores lights until its Bluetooth light animation is over, and Steam sets its own right
-                // after a connect. Four seconds let both go first.
-                if (profile is Profile wanted && now - connectedAt >= 4000)
+                if (profile is Profile wanted && now - connectedAt >= Settle)
                 {
                     bool all = Interlocked.Exchange(ref resend, false) || sent is null;
                     if (all || wanted != sent)
                     {
-                        if (sent is null && bluetooth) await Write(null, null, TwoSeconds(), releaseLights: true);
+                        if (sent is null) await Write(null, null, TwoSeconds(), releaseLights: true);
                         var previous = all ? null : sent;
-                        sent = wanted; // before the write, because one that is cut short may still have arrived
+                        (sent, changed) = (wanted, true); // before the write, because one that is cut short may still have arrived
                         await Write(wanted, previous, TwoSeconds());
                     }
                 }
@@ -196,11 +202,14 @@ public sealed class ControllerLink : IDisposable
         finally
         {
             // Without this the triggers stay stiff, or the buzz goes on, after the app closes.
-            if (stop.IsCancellationRequested && sequence > 0)
+            if (stop.IsCancellationRequested && (changed || buzzUntil != 0))
             {
                 buzzUntil = 0;
                 using var last = new CancellationTokenSource(500); // the usual limit is already cancelled
-                await Write(sent is null ? null : sent with { L2 = new(), R2 = new(), VibrationStrength = 8 }, sent, last.Token);
+                var normal = new Profile();
+                // Against this, both triggers and the strength differ, so they are always sent. The lights are left alone.
+                var different = normal with { L2 = null!, R2 = null!, VibrationStrength = 0 };
+                await Write(changed ? normal : null, different, last.Token);
             }
         }
     }

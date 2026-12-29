@@ -1,4 +1,3 @@
-using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 
@@ -54,6 +53,14 @@ public class TestPanelTests
     }
 
     [STATestMethod]
+    public void The_last_names_come_with_an_explanation()
+    {
+        var panel = Draw("broken", true, Samples.Resting, Buttons.All & ~(Buttons.Cross | Buttons.L3 | Buttons.R3 | Buttons.Touchpad));
+        Assert.AreEqual("Still to press: Cross, L3 (left stick click), R3 (right stick click), Touchpad."
+            + "\nA button that stays here after you pressed it is not working.", Text(panel, "Missing"));
+    }
+
+    [STATestMethod]
     public void Says_when_every_button_works()
     {
         var panel = Draw("done", false, Samples.Resting, Buttons.All);
@@ -77,10 +84,7 @@ public class TestPanelTests
         var panel = new TestPanel();
         int raised = 0;
         panel.StartOver += () => raised++;
-        Descendants(panel).OfType<Button>().Single().RaiseEvent(new(ButtonBase.ClickEvent));
+        Snapshot.Inside(panel).OfType<Button>().Single().RaiseEvent(new(ButtonBase.ClickEvent));
         Assert.AreEqual(1, raised);
     }
-
-    static IEnumerable<DependencyObject> Descendants(DependencyObject parent) =>
-        LogicalTreeHelper.GetChildren(parent).OfType<DependencyObject>().SelectMany(child => Descendants(child).Prepend(child));
 }

@@ -62,7 +62,9 @@ public class MainWindowTests
         Assert.IsTrue(Shows(window, "About"));
         static string Words(IEnumerable<Inline> parts) => string.Concat(parts.Select(part => part is Span link ? Words(link.Inlines) : ((Run)part).Text));
         var lines = ((StackPanel)((Border)window.FindName("About")).Child).Children.Cast<TextBlock>().Select(line => Words(line.Inlines).Trim());
-        Assert.AreEqual("DualSense Utility 0.1.0 | Developed by Khryz Navarro | 3D model: Playstation 5 Dualsense by AHarmlessPotato, CC BY 4.0", string.Join(" | ", lines));
+        var version = typeof(MainWindow).Assembly.GetName().Version!.ToString(3);
+        Assert.AreEqual($"DualSense Utility {version} | Developed by Khryz Navarro | "
+            + "3D model: Playstation 5 Dualsense by AHarmlessPotato, CC BY 4.0. The app moves and colors its parts.", string.Join(" | ", lines));
     }
 
     [STATestMethod]

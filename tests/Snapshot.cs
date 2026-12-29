@@ -12,6 +12,10 @@ static class Snapshot
 {
     static readonly string Folder = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../snapshots"));
 
+    /// <summary>Everything in a view, at any depth.</summary>
+    public static IEnumerable<DependencyObject> Inside(DependencyObject root) =>
+        LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>().SelectMany(child => Inside(child).Prepend(child));
+
     /// <summary>Call from an [STATestMethod]. afterLoad runs once the view is on screen, for example to call Update.</summary>
     public static void Save(FrameworkElement view, string name, double width, double height, bool dark, Action? afterLoad = null)
     {

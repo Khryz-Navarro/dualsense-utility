@@ -29,6 +29,8 @@
             <Button Content="Start over" Click="StartOver" />
 
             <TextBlock Margin="0,16,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Style="{DynamicResource CaptionTextBlockStyle}"
+                       Text="No dot after you let go? Then the stick does not settle near the middle, which is strong drift." />
+            <TextBlock Margin="0,8,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Style="{DynamicResource CaptionTextBlockStyle}"
                        Text="The deadzone is how much stick movement a game ignores. Most games let you set it: use at least the suggested value." />
         </StackPanel>
     </ScrollViewer>

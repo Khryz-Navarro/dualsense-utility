@@ -90,14 +90,10 @@ public sealed class ForceGraph : Control
         pen.BeginFigure(new(start, height), isFilled: true, isClosed: true);
         switch (Setting.Mode)
         {
-            case TriggerMode.Resistance:
+            case TriggerMode.Resistance or TriggerMode.Click:
+                var end = (Setting.Mode == TriggerMode.Click ? Setting.End + 1 : Zones) * zone;
                 pen.LineTo(new(start, top), false, false);
-                pen.LineTo(new(Zones * zone, top), false, false);
-                pen.LineTo(new(Zones * zone, height), false, false);
-                break;
-            case TriggerMode.Click:
-                var end = (Setting.End + 1) * zone;
-                pen.BezierTo(new(start + (end - start) * 0.3, height - (height - top) * 0.6), new(start + (end - start) * 0.6, top), new(end, top), false, false);
+                pen.LineTo(new(end, top), false, false);
                 pen.LineTo(new(end, height), false, false);
                 break;
             case TriggerMode.Vibration:

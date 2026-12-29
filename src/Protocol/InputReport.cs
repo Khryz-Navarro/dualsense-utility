@@ -54,8 +54,7 @@ public static class InputReport
             (Buttons)(buttons & 0x07FFF0) | Dpad(buttons & 0x0F),
             TouchPoint(state[32..]), TouchPoint(state[36..]),
             Vector(state[15..]) * motion.Gyro, (Vector(state[21..]) - motion.AccelBias) * motion.Accel,
-            power == PowerState.Full ? 100 : Math.Min((battery & 0x0F) * 10 + 5, 100), power,
-            BinaryPrimitives.ReadUInt32LittleEndian(state[27..]));
+            power == PowerState.Full ? 100 : Math.Min((battery & 0x0F) * 10 + 5, 100), power);
     }
 
     static Buttons Dpad(int direction) => direction switch

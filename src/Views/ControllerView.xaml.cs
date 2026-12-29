@@ -33,7 +33,7 @@ public partial class ControllerView : UserControl
     ];
 
     static readonly InputState Idle = new(
-        new(128, 128), new(128, 128), 0, 0, Buttons.None, default, default, default, default, 0, PowerState.Discharging, 0);
+        new(128, 128), new(128, 128), 0, 0, Buttons.None, default, default, default, default, 0, PowerState.Discharging);
 
     /// <summary>Built by the first Update, so that an app that stays in the tray never loads the model.</summary>
     List<Part>? _parts;
@@ -160,7 +160,8 @@ public partial class ControllerView : UserControl
             if (button is Buttons.L2 or Buttons.R2) _turn.Angle = -14 * amount;
             else if (button is Buttons.L1 or Buttons.R1) _push.OffsetY = -0.02 * amount;
             else _push.OffsetZ = -0.01 * amount;
-            _coat.Color = SystemColors.AccentColor;
+            bool dark = button is Buttons.L1 or Buttons.L2 or Buttons.L3 or Buttons.R1 or Buttons.R2 or Buttons.R3 or Buttons.PS or Buttons.Mute;
+            _coat.Color = dark ? SystemColors.AccentColorLight2 : SystemColors.AccentColorDark1;
             _coat.Opacity = 0.8 * amount;
         }
 
@@ -169,7 +170,7 @@ public partial class ControllerView : UserControl
             // A resting stick flickers by one step. That is too little to see, but would draw the whole model again each time.
             if (Math.Abs(stick.X - _tilt.X) <= 1 && Math.Abs(stick.Y - _tilt.Y) <= 1) return;
             _tilt = stick;
-            var (x, y) = ((stick.X - 127.5) / 127.5, (stick.Y - 127.5) / 127.5);
+            var (x, y) = DriftMeter.Position(stick);
             _turn.Axis = new(y, x, 0.001); // never without a direction
             _turn.Angle = 20 * Math.Min(1, double.Hypot(x, y));
         }

@@ -33,7 +33,8 @@ public partial class TestPanel : UserControl
             state is null ? "Connect the controller to test it."
             : count == Names.Length ? $"All {Names.Length} buttons work."
             // With this hyphen a line never ends in the middle of "D-pad".
-            : "Still to press: " + string.Join(", ", Names.Where((_, bit) => ((int)seen >> bit & 1) == 0)).Replace('-', '\u2011'));
+            : "Still to press: " + string.Join(", ", Names.Where((_, bit) => ((int)seen >> bit & 1) == 0)).Replace('-', '\u2011')
+                + (Names.Length - count <= 4 ? ".\nA button that stays here after you pressed it is not working." : ""));
 
         L2Bar.Value = state?.L2 ?? 0;
         R2Bar.Value = state?.R2 ?? 0;

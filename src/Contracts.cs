@@ -23,11 +23,11 @@ public readonly record struct Touch(bool Active, int X, int Y);
 
 public enum PowerState { Discharging, Charging, Full, Error }
 
-/// <summary>One reading. Gyro is in degrees per second, Accel in g, SensorTime in thirds of a microsecond.</summary>
+/// <summary>One reading. Gyro is in degrees per second, Accel in g.</summary>
 public sealed record InputState(
     Stick Left, Stick Right, byte L2, byte R2, Buttons Buttons,
     Touch Touch1, Touch Touch2, Vector3 Gyro, Vector3 Accel,
-    int Battery, PowerState Power, uint SensorTime);
+    int Battery, PowerState Power);
 
 public enum TriggerMode { Off, Resistance, Click, Vibration }
 

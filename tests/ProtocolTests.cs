@@ -35,7 +35,7 @@ public class ProtocolTests
         Buttons.DpadRight | Buttons.DpadDown | Buttons.Square | Buttons.L1 | Buttons.Create | Buttons.R3 | Buttons.Mute,
         new(true, 1000, 500), new(false, 1234, 987),
         new(50, -50, 600), new(0.5f, -2, 1),
-        65, PowerState.Charging, 0x12345678);
+        65, PowerState.Charging);
 
     /// <summary>The numbers a controller stores about its motion sensors.</summary>
     static byte[] Feature05(params short[] values) => [0x05, .. MemoryMarshal.AsBytes<short>(values)];

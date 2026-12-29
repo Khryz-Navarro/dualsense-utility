@@ -32,6 +32,15 @@ public class BatteryAlertTests
         Assert.IsTrue(Discharging(15));
     }
 
+    [TestMethod]
+    public void Warns_again_after_charging_while_it_was_switched_off()
+    {
+        WarnOnce();
+        Assert.IsFalse(Discharging(95));
+        Assert.IsFalse(Discharging(95));
+        WarnOnce();
+    }
+
     [TestMethod, DataRow(95, PowerState.Discharging), DataRow(0, PowerState.Error)]
     public void Does_not_warn_again_after_reconnecting_with_an_odd_reading(int percent, PowerState power)
     {
